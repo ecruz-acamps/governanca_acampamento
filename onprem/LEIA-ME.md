@@ -26,14 +26,16 @@ Copie o arquivo `governanca-onprem-….tar.gz` para o servidor (por exemplo com 
 ```bash
 tar -xzf governanca-onprem-*.tar.gz
 cd governanca-onprem
-sudo ./onprem/instalar.sh
+sudo ./instalador.sh
 ```
+
+(`./instalador.sh` sem `sudo` também funciona: ele pede a senha sozinho.)
 
 O instalador pergunta:
 
 | Pergunta | O que responder |
 |---|---|
-| Como será acessado | **1** = rede interna com HTTPS (recomendado) · **2** = domínio público com Let's Encrypt · **3** = só HTTP (apenas teste) |
+| Como será acessado | **1** = rede interna com HTTPS (recomendado) · **2** = domínio público com Let's Encrypt (precisa abrir 80/443) · **3** = internet por **Cloudflare Tunnel** (cloudflared, sem abrir portas) · **4** = só HTTP (apenas teste) |
 | Endereço | O IP ou nome do servidor na rede (ex.: `192.168.0.50` ou `governanca.intranet`). No modo 2, o domínio (o DNS já deve apontar para o servidor e as portas 80/443 devem estar abertas para a internet) |
 | E-mail e nome do administrador | Será o **superadmin** do sistema |
 | E-mail (SMTP) | Opcional. Serve para recuperação de senha e avisos. Pode ficar para depois (veja a seção 7) |
@@ -41,7 +43,15 @@ O instalador pergunta:
 No fim ele mostra o endereço, o e-mail e uma **senha temporária** (aparece uma única vez; o sistema pede para trocá-la no primeiro acesso).
 A primeira instalação leva alguns minutos, porque constrói o sistema.
 
-Instalação sem perguntas (automatizada): defina `GOV_MODO`, `GOV_HOST`, `GOV_ADMIN_EMAIL`, `GOV_ADMIN_NOME` e `GOV_SEM_EMAIL=1` antes de chamar o script.
+Instalação sem perguntas (automatizada): defina `GOV_MODO` (`interno`, `publico`, `tunel` ou `http`; no túnel, também `GOV_CF_TOKEN`), `GOV_HOST`, `GOV_ADMIN_EMAIL`, `GOV_ADMIN_NOME` e `GOV_SEM_EMAIL=1` antes de chamar o script.
+
+### Acesso pela internet com Cloudflare Tunnel (opção 3)
+
+1. No painel da Cloudflare: **Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared**. Dê um nome e, na tela de instalação, escolha **Docker**: copie só o **token** (texto longo depois de `--token`).
+2. Na aba **Public Hostname** do túnel, crie o domínio (ex.: `governanca.suaassociacao.org.br`) com **Service: HTTP** e **URL: `caddy:80`**.
+3. Rode `./instalador.sh`, escolha **3**, informe esse domínio e cole o token.
+
+A Cloudflare cuida do HTTPS (não precisa instalar certificado nos computadores) e nenhuma porta é aberta no roteador; a porta 80 do servidor fica visível só nele mesmo (127.0.0.1). Para proteger mais, crie no Zero Trust uma política de **Access** (por e-mail ou grupo) na frente do domínio. Sem instalar nada, o túnel também pode ser trocado depois: edite `CLOUDFLARE_TUNNEL_TOKEN` em `/opt/governanca/.env` e rode `governanca reiniciar`.
 
 ## 3. Certificado de HTTPS (modo 1, rede interna)
 

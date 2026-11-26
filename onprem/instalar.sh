@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalador do Sistema de Governança (on-premises) — Ubuntu/Debian com Docker.
 # Uso:  sudo ./onprem/instalar.sh          (a partir da pasta onde o pacote foi extraído)
-# Para instalar sem perguntas, defina as variáveis GOV_MODO (interno|publico|http), GOV_HOST,
+# Para instalar sem perguntas, defina as variáveis GOV_MODO (interno|publico|tunel|http), GOV_HOST,
 # GOV_ADMIN_EMAIL e GOV_ADMIN_NOME antes de chamar o script.
 set -euo pipefail
 
@@ -51,16 +51,28 @@ if [ -z "${GOV_MODO:-}" ]; then
 Como o sistema será acessado?
   1) Rede interna, com HTTPS por certificado interno   (recomendado)
   2) Domínio público na internet, com certificado Let's Encrypt
-  3) Rede interna, só HTTP (sem criptografia — apenas para testes)
+  3) Internet por Cloudflare Tunnel (cloudflared) — não precisa abrir portas no roteador
+  4) Rede interna, só HTTP (sem criptografia — apenas para testes)
 TXT
   perguntar OP "Escolha" "1"
-  case "$OP" in 2) GOV_MODO=publico ;; 3) GOV_MODO=http ;; *) GOV_MODO=interno ;; esac
+  case "$OP" in 2) GOV_MODO=publico ;; 3) GOV_MODO=tunel ;; 4) GOV_MODO=http ;; *) GOV_MODO=interno ;; esac
 fi
 case "$GOV_MODO" in
   publico) perguntar GOV_HOST "Domínio do sistema (ex.: governanca.suaassociacao.org.br — o DNS já deve apontar para este servidor)" "" ;;
+  tunel)   perguntar GOV_HOST "Domínio público do túnel (o 'Public hostname' que você criou na Cloudflare, ex.: governanca.suaassociacao.org.br)" "" ;;
   *)       perguntar GOV_HOST "Endereço (IP ou nome na rede interna)" "${IP_LOCAL:-localhost}" ;;
 esac
 [ -n "${GOV_HOST:-}" ] || { c_err "Endereço não informado."; exit 1; }
+GOV_HOST="${GOV_HOST#http*://}"; GOV_HOST="${GOV_HOST%%/*}"
+CF_TOKEN="${GOV_CF_TOKEN:-}"
+if [ "$GOV_MODO" = "tunel" ]; then
+  if [ -z "$CF_TOKEN" ] && [ -t 0 ]; then
+    echo "Cole o token do túnel (Cloudflare Zero Trust → Networks → Tunnels → seu túnel → Docker; é o texto longo depois de '--token')."
+    read -r -s -p "Token do túnel: " CF_TOKEN; echo
+  fi
+  CF_TOKEN="${CF_TOKEN##* }"
+  [ "${#CF_TOKEN}" -ge 40 ] || { c_err "Token do túnel ausente ou inválido (defina GOV_CF_TOKEN para instalar sem perguntas)."; exit 1; }
+fi
 perguntar GOV_ADMIN_EMAIL "E-mail do administrador (superadmin)" ""
 [[ "${GOV_ADMIN_EMAIL:-}" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || { c_err "E-mail do administrador inválido."; exit 1; }
 perguntar GOV_ADMIN_NOME "Nome do administrador" "Administrador"
@@ -78,7 +90,7 @@ if [ -t 0 ] && [ -z "${GOV_SEM_EMAIL:-}" ]; then
 fi
 
 case "$GOV_MODO" in
-  interno|publico) URL_PUBLICA="https://$GOV_HOST" ;;
+  interno|publico|tunel) URL_PUBLICA="https://$GOV_HOST" ;;
   http)            URL_PUBLICA="http://$GOV_HOST" ;;
   *) c_err "Modo inválido: $GOV_MODO"; exit 1 ;;
 esac
@@ -109,6 +121,9 @@ SMTP_PASS=$SMTP_PASS
 EMAIL_FROM=$EMAIL_FROM
 PREFICHAS_API_URL=
 PREFICHAS_API_TOKEN=
+BIND_IP=$([ "$GOV_MODO" = tunel ] && echo 127.0.0.1 || echo 0.0.0.0)
+COMPOSE_PROFILES=$([ "$GOV_MODO" = tunel ] && echo tunel || true)
+CLOUDFLARE_TUNNEL_TOKEN=$CF_TOKEN
 ENV
 umask 022
 chmod 600 "$RAIZ/.env"
@@ -144,7 +159,7 @@ if [ "$GOV_MODO" = "interno" ]; then
   cp -f "$RAIZ/certs/root.crt" "$RAIZ/certs/ca.crt" 2>/dev/null || true
 fi
 
-if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
+if [ "$GOV_MODO" != "tunel" ] && command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
   ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; c_ok "Firewall (ufw): portas 80 e 443 liberadas."
 fi
 
@@ -163,6 +178,14 @@ if [ "$GOV_MODO" = "interno" ]; then
 cat <<FIM
   Certificado interno: para o navegador não avisar "conexão não segura", instale uma vez em cada
   computador o certificado baixando  http://$GOV_HOST/ca.crt  (veja o passo a passo em onprem/LEIA-ME.md).
+
+FIM
+fi
+if [ "$GOV_MODO" = "tunel" ]; then
+cat <<FIM
+  Cloudflare Tunnel: no painel da Cloudflare, o "Public hostname" $GOV_HOST deve apontar para o
+  serviço  HTTP  caddy:80  (se já estava configurado de outro jeito, ajuste e salve).
+  Nenhuma porta precisa ser aberta no roteador. Veja o status: governanca status
 
 FIM
 fi

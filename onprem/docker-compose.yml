@@ -74,9 +74,9 @@ services:
     depends_on:
       app: { condition: service_healthy }
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${BIND_IP:-0.0.0.0}:80:80"
+      - "${BIND_IP:-0.0.0.0}:443:443"
+      - "${BIND_IP:-0.0.0.0}:443:443/udp"
     environment:
       HOST: ${HOST_ACESSO}
     volumes:
@@ -84,6 +84,19 @@ services:
       - ../../certs:/ca:ro
       - caddy_data:/data
       - caddy_config:/config
+    <<: *log
+
+  # Só sobe no modo "Cloudflare Tunnel" (COMPOSE_PROFILES=tunel no .env). No painel da Cloudflare,
+  # o "Public hostname" do túnel deve apontar para o serviço  http://caddy:80
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      caddy: { condition: service_started }
     <<: *log
 
   backup:

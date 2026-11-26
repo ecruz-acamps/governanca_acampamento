@@ -1,0 +1,6 @@
+# Acesso pela internet via Cloudflare Tunnel: o HTTPS termina na Cloudflare e o túnel entrega HTTP aqui dentro.
+# Esta porta só é publicada em 127.0.0.1 (BIND_IP), então não fica exposta na rede.
+:80 {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

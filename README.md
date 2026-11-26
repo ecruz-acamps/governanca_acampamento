@@ -222,4 +222,4 @@ Este sistema apoia a gestão, mas **não substitui a assessoria jurídica e cont
 
 ## Instalação on-premises
 
-Para rodar em servidor próprio (Docker, PostgreSQL local, HTTPS interno e backup diário), veja [`onprem/LEIA-ME.md`](onprem/LEIA-ME.md). O pacote é gerado com `onprem/empacotar.sh`. O deploy na Vercel/Supabase continua igual.
+Para rodar em servidor próprio (Docker, PostgreSQL local, HTTPS interno e backup diário), veja [`onprem/LEIA-ME.md`](onprem/LEIA-ME.md) (atalho: `./instalador.sh`, com opção de Cloudflare Tunnel). O pacote é gerado com `onprem/empacotar.sh`. O deploy na Vercel/Supabase continua igual.
