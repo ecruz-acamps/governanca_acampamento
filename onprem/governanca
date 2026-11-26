@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Comando de manutenção do Sistema de Governança (instalação on-premises).
+set -euo pipefail
+
+ORIGEM="$(readlink -f "${BASH_SOURCE[0]}")"
+APP="$(dirname "$(dirname "$ORIGEM")")"        # .../governanca/app
+RAIZ="$(dirname "$APP")"                        # .../governanca
+ENV_FILE="$RAIZ/.env"
+
+[ -f "$ENV_FILE" ] || { echo "Instalação não encontrada em $RAIZ (arquivo .env ausente)." >&2; exit 1; }
+set -a; . "$ENV_FILE"; set +a
+
+dc() { docker compose --project-directory "$APP/onprem" -f "$APP/onprem/docker-compose.yml" --env-file "$ENV_FILE" "$@"; }
+confirmar() { # confirmar "PALAVRA" "mensagem"
+  echo "$2"; read -r -p "Digite $1 para continuar: " r; [ "$r" = "$1" ] || { echo "Cancelado."; exit 1; }
+}
+esperar_app() {
+  echo -n "Aguardando o sistema subir"
+  for _ in $(seq 1 60); do
+    if [ "$(docker inspect -f '{{.State.Health.Status}}' "$(dc ps -q app)" 2>/dev/null)" = "healthy" ]; then echo " ok"; return 0; fi
+    echo -n "."; sleep 3
+  done
+  echo; echo "O sistema não respondeu a tempo. Veja: governanca logs app" >&2; return 1
+}
+backup_agora() { dc exec -T backup sh /backup.sh once; }
+
+cmd="${1:-ajuda}"; shift || true
+case "$cmd" in
+  status)    dc ps ;;
+  logs)      dc logs --tail=200 -f "${1:-app}" ;;
+  iniciar)   dc up -d; esperar_app ;;
+  parar)     dc stop ;;
+  reiniciar) dc restart; esperar_app ;;
+
+  backup)    backup_agora ;;
+  backups)   ls -lh "$RAIZ/backups" ;;
+
+  restaurar)
+    arq="${1:-}"; [ -f "$arq" ] || { echo "Uso: governanca restaurar /caminho/arquivo.dump" >&2; exit 1; }
+    confirmar RESTAURAR "ATENÇÃO: isto SUBSTITUI todos os dados atuais pelo conteúdo do backup."
+    backup_agora
+    dc stop app caddy
+    dc exec -T db pg_restore -U governanca -d governanca --clean --if-exists --no-owner < "$arq"
+    dc up -d; esperar_app
+    echo "Backup restaurado." ;;
+
+  importar)
+    arq="${1:-}"; [ -f "$arq" ] || { echo "Uso: governanca importar gov-dados.sql   (veja onprem/LEIA-ME.md, seção Importar do Supabase)" >&2; exit 1; }
+    confirmar IMPORTAR "ATENÇÃO: isto APAGA os dados atuais do sistema e carrega os dados do arquivo (inclusive os usuários e senhas dele)."
+    backup_agora
+    dc stop app caddy
+    dc run --rm migrar
+    dc exec -T db psql -U governanca -d governanca -v ON_ERROR_STOP=1 -q -c "set client_min_messages = warning" -c \
+      "do \$\$ declare t text; begin for t in select tablename from pg_tables where schemaname='gov' loop execute format('truncate table gov.%I restart identity cascade', t); end loop; end \$\$"
+    dc exec -T db psql -U governanca -d governanca -v ON_ERROR_STOP=1 -q --single-transaction < "$arq"
+    dc up -d; esperar_app
+    echo "Dados importados. Entre com o e-mail e a senha que você usava no sistema antigo." ;;
+
+  senha)
+    email="${1:-}"; [ -n "$email" ] || { echo "Uso: governanca senha email@dominio.com" >&2; exit 1; }
+    dc exec -T app node /app/tools/criar-admin.mjs redefinir "$email"
+    echo "Entregue a senha temporária ao usuário; o sistema pede para trocá-la no primeiro acesso." ;;
+
+  atualizar)
+    pacote="${1:-}"
+    backup_agora
+    if [ -n "$pacote" ]; then
+      [ -f "$pacote" ] || { echo "Pacote não encontrado: $pacote" >&2; exit 1; }
+      tmp="$(mktemp -d)"; tar -xzf "$pacote" -C "$tmp"
+      novo="$(find "$tmp" -maxdepth 3 -name docker-compose.yml -path '*onprem*' -print -quit | xargs -r dirname | xargs -r dirname)"
+      [ -n "$novo" ] || { echo "Pacote inválido (onprem/docker-compose.yml não encontrado)." >&2; exit 1; }
+      rm -rf "$APP.anterior"; mv "$APP" "$APP.anterior"; mv "$novo" "$APP"; rm -rf "$tmp"
+      ln -sf "$APP/onprem/governanca" /usr/local/bin/governanca
+    elif [ -d "$APP/.git" ]; then
+      git -C "$APP" pull --ff-only
+    else
+      echo "Uso: governanca atualizar /caminho/governanca-onprem-AAAA.MM.DD.tar.gz" >&2; exit 1
+    fi
+    dc build
+    dc run --rm migrar
+    dc up -d
+    esperar_app
+    echo "Atualizado. (A versão anterior do código ficou em $APP.anterior)" ;;
+
+  ca)        echo "$RAIZ/certs/root.crt" ;;
+  versao)    cat "$APP/onprem/VERSAO" 2>/dev/null || echo "sem versão" ;;
+  ajuda|*)
+    cat <<AJ
+Sistema de Governança — comandos:
+  governanca status                 situação dos serviços
+  governanca logs [servico]         acompanhar os logs (app, db, caddy, backup)
+  governanca iniciar | parar | reiniciar
+  governanca backup                 faz um backup agora (também há um automático por dia)
+  governanca backups                lista os backups em $RAIZ/backups
+  governanca restaurar ARQUIVO      restaura um backup (.dump)
+  governanca importar ARQUIVO.sql   importa os dados exportados do Supabase
+  governanca senha EMAIL            gera nova senha temporária para um usuário
+  governanca atualizar PACOTE.tar.gz  instala uma nova versão do sistema (faz backup antes)
+  governanca versao
+AJ
+    ;;
+esac

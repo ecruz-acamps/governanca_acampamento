@@ -31,7 +31,8 @@ function criar(): Sql {
   if (!bruto) throw new Error('DATABASE_URL não configurada');
   return postgres({
     ...lerConexao(bruto),
-    ssl: 'require',
+    // Supabase exige SSL; na instalação on-premises o banco fica na rede interna do Docker (DATABASE_SSL=disable)
+    ssl: process.env.DATABASE_SSL === 'disable' ? false : 'require',
     prepare: false, // obrigatório no pooler em modo transação
     max: 5,
     idle_timeout: 20,

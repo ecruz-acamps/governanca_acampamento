@@ -1,0 +1,5 @@
+# Domínio público: o Caddy obtém e renova sozinho o certificado Let's Encrypt (portas 80 e 443 abertas para a internet).
+{$HOST} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

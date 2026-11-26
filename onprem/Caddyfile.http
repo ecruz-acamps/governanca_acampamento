@@ -1,0 +1,5 @@
+# Somente HTTP, sem criptografia. Use apenas para testes numa rede de confiança.
+http://{$HOST} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

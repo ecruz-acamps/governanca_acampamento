@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+backups
+*.dump
+.env
+.env.*
+!.env.example
+onprem/*.tar.gz

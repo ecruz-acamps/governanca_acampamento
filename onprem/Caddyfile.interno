@@ -1,0 +1,18 @@
+# Rede interna: HTTPS com certificado emitido por uma autoridade interna do próprio Caddy.
+# O certificado raiz fica em http://ENDERECO/ca.crt para ser instalado nos computadores (uma única vez).
+http://{$HOST} {
+	handle /ca.crt {
+		root * /ca
+		header Content-Disposition "attachment; filename=governanca-ca.crt"
+		file_server
+	}
+	handle {
+		redir https://{$HOST}{uri} permanent
+	}
+}
+
+{$HOST} {
+	tls internal
+	encode zstd gzip
+	reverse_proxy app:3000
+}

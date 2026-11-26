@@ -28,3 +28,7 @@ numérica e **antes** de publicar o código que depende delas. Nunca coloque a s
 | 021 | Fichas mínimas por núcleo (Anitápolis recebe no mínimo 10, e mais se a proporção der mais) |
 
 Ao recriar do zero use 001, depois 002 e 004, e troque `fn_auditar` para remover `senha_hash` do JSON auditado.
+
+## Nota (on-premises)
+
+A `002_acesso.sql` só cria o bucket em `storage.buckets` se o schema `storage` existir (Supabase). Em Postgres comum (instalação on-premises) esse passo é ignorado; as migrações são aplicadas por `onprem/migrar.sh`.

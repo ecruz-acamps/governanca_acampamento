@@ -39,7 +39,7 @@ function validar(senha) {
   return null;
 }
 
-const sql = postgres(process.env.DATABASE_URL, { ssl: 'require', prepare: false, max: 1 });
+const sql = postgres(process.env.DATABASE_URL, { ssl: process.env.DATABASE_SSL === 'disable' ? false : 'require', prepare: false, max: 1 });
 
 try {
   const [u] = await sql`select id, nome from gov.usuario where email = ${email}`;

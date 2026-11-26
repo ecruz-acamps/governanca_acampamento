@@ -219,3 +219,7 @@ Veja `docs/sso.md`. Requer `SSO_SECRET` (mínimo 32 caracteres) na Vercel e no s
 - Revisão jurídica: o sistema aplica o estatuto como foi lido pela equipe. Em caso de dúvida de interpretação, vale a decisão da assembleia e de quem a associação consulta juridicamente.
 
 Este sistema apoia a gestão, mas **não substitui a assessoria jurídica e contábil** da associação.
+
+## Instalação on-premises
+
+Para rodar em servidor próprio (Docker, PostgreSQL local, HTTPS interno e backup diário), veja [`onprem/LEIA-ME.md`](onprem/LEIA-ME.md). O pacote é gerado com `onprem/empacotar.sh`. O deploy na Vercel/Supabase continua igual.

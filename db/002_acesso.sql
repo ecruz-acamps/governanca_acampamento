@@ -63,8 +63,13 @@ alter default privileges in schema gov grant execute on functions to service_rol
 -- ---------------------------------------------------------------------
 -- STORAGE: bucket privado para atas, editais, comprovantes e fichas
 -- ---------------------------------------------------------------------
-insert into storage.buckets (id, name, public)
-values ('gov-documentos', 'gov-documentos', false)
-on conflict (id) do nothing;
+-- (só existe no Supabase; na instalação on-premises o schema storage não existe e este passo é ignorado)
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public)
+    values ('gov-documentos', 'gov-documentos', false)
+    on conflict (id) do nothing;
+  end if;
+end $$;
 -- Sem policies em storage.objects para este bucket: só o servidor (service role)
 -- lê e grava, gerando links assinados e temporários quando um usuário precisar abrir um arquivo.

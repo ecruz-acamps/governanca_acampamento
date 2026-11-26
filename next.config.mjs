@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Instalação on-premises (Docker): gera o servidor autônomo. Na Vercel a variável não existe e nada muda.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
   experimental: {
     serverComponentsExternalPackages: ['@node-rs/argon2', 'postgres'],
     outputFileTracingIncludes: { '/api/documentos/fichas/[id]': ['./src/assets/ficha-modelo.pdf'] },
