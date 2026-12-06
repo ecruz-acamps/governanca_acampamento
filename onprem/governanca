@@ -64,6 +64,13 @@ case "$cmd" in
   atualizar)
     pacote="${1:-}"
     backup_agora
+    if [ -z "$pacote" ] && [ ! -d "$APP/.git" ]; then
+      # Sem pacote: baixa a versão mais recente do GitHub (GOV_REPO / GOV_REF mudam o repositório e o branch).
+      pacote="$(mktemp /tmp/governanca-XXXXXX.tar.gz)"
+      echo "Baixando a versão mais recente do GitHub…"
+      curl -fsSL "https://codeload.github.com/${GOV_REPO:-ecruz-acamps/governanca_acampamento}/tar.gz/${GOV_REF:-main}" -o "$pacote" \
+        || { echo "Não foi possível baixar do GitHub." >&2; exit 1; }
+    fi
     if [ -n "$pacote" ]; then
       [ -f "$pacote" ] || { echo "Pacote não encontrado: $pacote" >&2; exit 1; }
       tmp="$(mktemp -d)"; tar -xzf "$pacote" -C "$tmp"

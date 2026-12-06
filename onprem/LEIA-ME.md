@@ -21,6 +21,16 @@ Roda tudo no seu próprio servidor, em contêineres Docker: o sistema (Next.js),
 
 ## 2. Instalando
 
+**Direto do GitHub (mais simples)** — no servidor, uma linha só:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ecruz-acamps/governanca_acampamento/main/instalador.sh | sudo bash
+```
+
+Para **atualizar** depois, com o código novo já no GitHub: `governanca atualizar` (sem argumentos; baixa a versão mais recente, faz backup, aplica as migrações e reinicia).
+
+**Ou com um arquivo/pacote** (sem internet no servidor):
+
 Copie o arquivo `governanca-onprem-….tar.gz` para o servidor (por exemplo com `scp`, ou com um pendrive) e rode:
 
 ```bash
