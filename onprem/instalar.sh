@@ -33,7 +33,12 @@ if [ -f "$RAIZ/.env" ] && [ "${GOV_FORCAR:-}" != "1" ]; then
 fi
 
 # ---------------------------------------------------------------- Docker
-titulo "1/6  Docker"
+titulo "1/6  Docker e dependências"
+if ! command -v openssl >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then
+  c_av "Instalando dependências básicas (curl, openssl, tar)…"
+  if command -v apt-get >/dev/null 2>&1; then apt-get update -qq && apt-get install -y -qq curl openssl tar gzip ca-certificates
+  else c_err "Instale curl, openssl e tar e rode de novo."; exit 1; fi
+fi
 if ! command -v docker >/dev/null 2>&1; then
   c_av "Docker não encontrado. Instalando (script oficial get.docker.com)…"
   command -v curl >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq curl ca-certificates; }
@@ -75,10 +80,11 @@ if [ "$GOV_MODO" = "tunel" ]; then
 fi
 perguntar GOV_ADMIN_EMAIL "E-mail do administrador (superadmin)" ""
 [[ "${GOV_ADMIN_EMAIL:-}" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || { c_err "E-mail do administrador inválido."; exit 1; }
-perguntar GOV_ADMIN_NOME "Nome do administrador" "Administrador"
+GOV_ADMIN_NOME="${GOV_ADMIN_NOME:-Administrador}"
 
 SMTP_HOST=""; SMTP_PORT=465; SMTP_USER=""; SMTP_PASS=""; EMAIL_FROM=""
-if [ -t 0 ] && [ -z "${GOV_SEM_EMAIL:-}" ]; then
+# E-mail (SMTP) é opcional e fica para depois (edite /opt/governanca/.env). Para perguntar na instalação: GOV_SMTP=1.
+if [ -t 0 ] && [ "${GOV_SMTP:-}" = "1" ]; then
   read -r -p "Configurar envio de e-mail agora (recuperação de senha, avisos)? [s/N]: " r
   if [[ "${r:-n}" =~ ^[sS] ]]; then
     read -r -p "Servidor SMTP (ex.: smtp.gmail.com): " SMTP_HOST
