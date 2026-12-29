@@ -14,7 +14,7 @@ export default function LoginPage() {
     const q = new URLSearchParams(window.location.search);
     if (q.get('ok')) setAviso('Senha alterada. Entre com a nova senha.');
     if (q.get('error') === 'AccessDenied') {
-      setErro('Não foi possível entrar com o Google. Use a conta @ do acampamento e peça ao administrador para criar seu acesso, se ainda não tiver.');
+      setErro('Não foi possível entrar com o Google. Use a conta Google do acampamento (do domínio da associação). Se a sua conta foi desativada, fale com o administrador.');
     }
     getProviders().then((p) => setGoogle(!!p?.google)).catch(() => undefined);
   }, []);

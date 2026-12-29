@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import { run } from '@/lib/db';
 import { gastarTempo, verificarSenha } from '@/lib/password';
+import { PAPEIS, type Papel } from '@/lib/perms';
 import { segredoSessao } from '@/lib/segredo';
 import { verificarTokenSso } from '@/lib/sso';
 
@@ -53,10 +54,40 @@ async function registrar(
 const googleDominio = (process.env.GOOGLE_WORKSPACE_DOMAIN ?? '').trim().toLowerCase().replace(/^@/, '');
 const googleAtivo = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && googleDominio);
 
-async function usuarioPorEmail(email: string) {
-  const [u] = await run(null, (tx) => tx<{ id: string; nome: string }[]>`
-    select id, nome from gov.usuario where lower(email) = ${email.toLowerCase()} and ativo`);
-  return u ?? null;
+/** GOOGLE_PAPEIS="padre@dominio.org=presidente,outra@dominio.org=secretario": papéis dados no 1º acesso (nunca 'admin'). */
+function papelConfigurado(email: string): Papel | null {
+  for (const par of (process.env.GOOGLE_PAPEIS ?? '').split(',')) {
+    const [e, p] = par.split('=').map((x) => x?.trim().toLowerCase());
+    if (e === email && p && p !== 'admin' && (PAPEIS as string[]).includes(p)) return p as Papel;
+  }
+  return null;
+}
+
+/**
+ * Entrada pelo Google: acha a conta pelo e-mail ou cria na hora (papel "associado", ligada ao cadastro de associado de
+ * mesmo e-mail, se houver). Se o e-mail está em GOOGLE_PAPEIS, sobe o papel de quem ainda é "associado".
+ */
+async function usuarioGoogle(email: string, nome: string): Promise<{ id: string } | 'inativo'> {
+  return run(null, async (tx) => {
+    const papel = papelConfigurado(email);
+    let [u] = await tx<{ id: string; ativo: boolean; papel: string; superadmin: boolean }[]>`
+      select id, ativo, papel::text, superadmin from gov.usuario where lower(email) = ${email}`;
+    if (!u) {
+      await tx`
+        insert into gov.usuario (email, nome, papel, associado_id, precisa_trocar_senha)
+        values (${email}, ${nome.slice(0, 120) || email}, ${papel ?? 'associado'},
+                (select a.id from gov.associado a
+                  where lower(a.email) = ${email} and a.status = 'associado'
+                    and not exists (select 1 from gov.usuario x where x.associado_id = a.id)
+                  limit 1), false)
+        on conflict (email) do nothing`;
+      [u] = await tx<{ id: string; ativo: boolean; papel: string; superadmin: boolean }[]>`
+        select id, ativo, papel::text, superadmin from gov.usuario where lower(email) = ${email}`;
+    } else if (papel && u.papel === 'associado' && !u.superadmin) {
+      await tx`update gov.usuario set papel = ${papel} where id = ${u.id}`;
+    }
+    return u && u.ativo ? { id: u.id } : ('inativo' as const);
+  });
 }
 
 export const authOptions: NextAuthOptions = {
@@ -167,15 +198,15 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    /** Google: só e-mail verificado do domínio do acampamento E que já tenha conta ativa no sistema (nunca cria conta). */
+    /** Google: só e-mail verificado do domínio do acampamento; a conta é criada no 1º acesso se ainda não existir. */
     async signIn({ account, profile, user }) {
       if (account?.provider !== 'google') return true;
-      const p = (profile ?? {}) as { email?: string; email_verified?: boolean; hd?: string };
+      const p = (profile ?? {}) as { email?: string; email_verified?: boolean; hd?: string; name?: string };
       const email = String(p.email ?? user?.email ?? '').toLowerCase();
       let motivo = '';
       if (!p.email_verified) motivo = 'google_email_nao_verificado';
       else if (!email.endsWith('@' + googleDominio) || String(p.hd ?? '').toLowerCase() !== googleDominio) motivo = 'google_dominio_nao_permitido';
-      else if (!(await usuarioPorEmail(email))) motivo = 'google_sem_conta';
+      else if ((await usuarioGoogle(email, String(p.name ?? user?.name ?? ''))) === 'inativo') motivo = 'google_conta_inativa';
       if (motivo) {
         await registrar(null, email || 'google', false, motivo, '', '');
         return false;
@@ -185,8 +216,8 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user, account, profile }) {
       if (account?.provider === 'google') {
         const email = String((profile as { email?: string } | undefined)?.email ?? user?.email ?? '').toLowerCase();
-        const u = await usuarioPorEmail(email);
-        if (u) {
+        const u = await usuarioGoogle(email, String((profile as { name?: string } | undefined)?.name ?? user?.name ?? ''));
+        if (u !== 'inativo') {
           await run(null, (tx) => tx`update gov.usuario set ultimo_acesso = now() where id = ${u.id}`);
           await registrar(u.id, email, true, 'google_ok', '', '');
           token.uid = u.id;

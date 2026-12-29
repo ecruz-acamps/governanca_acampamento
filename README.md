@@ -234,4 +234,4 @@ Para rodar em servidor próprio (Docker, PostgreSQL local, HTTPS interno e backu
 ## Login com Google Workspace
 
 Opcional. Defina `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_WORKSPACE_DOMAIN` (ex.: `acampamento.org.br`); com os três, a tela de login ganha o botão “Entrar com Google Workspace”.
-Só entra e-mail verificado **do domínio** que **já tenha usuário ativo** em Usuários (o Google nunca cria conta). No Google Cloud (APIs e serviços → Credenciais → ID do cliente OAuth, aplicativo da Web), use como URI de redirecionamento `<URL do sistema>/api/auth/callback/google`.
+Só entra e-mail verificado **do domínio**; a conta é criada no 1º acesso como “associado” (ligada ao cadastro de associado de mesmo e-mail, se houver). Para já entrar com papel de equipe, use `GOOGLE_PAPEIS=email=papel,...` (ex.: `padre@dominio.org=presidente`); depois, os papéis se ajustam em Usuários. No Google Cloud (APIs e serviços → Credenciais → ID do cliente OAuth, aplicativo da Web), use como URI de redirecionamento `<URL do sistema>/api/auth/callback/google`.
