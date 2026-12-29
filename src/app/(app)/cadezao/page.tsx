@@ -56,7 +56,7 @@ export default async function CadezaoPage({ searchParams }: { searchParams: { mi
     <>
       <PageHead
         titulo="Cadezão"
-        sub="Avaliação individual do servo, respondida no Quadrante depois de cada missão. Confidencial: só o Presidente, o Coordenador da Associação e o superadmin veem esta tela."
+        sub="Avaliação individual do servo, respondida no Quadrante depois de cada missão. Confidencial: só o Presidente e o Coordenador da Associação veem esta tela."
       />
       {missoes.length === 0 ? (
         <div className="card">
