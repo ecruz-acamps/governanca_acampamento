@@ -1,15 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { getProviders, signIn } from 'next-auth/react';
 
 export default function LoginPage() {
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  const [google, setGoogle] = useState(false);
+
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('ok')) setAviso('Senha alterada. Entre com a nova senha.');
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('ok')) setAviso('Senha alterada. Entre com a nova senha.');
+    if (q.get('error') === 'AccessDenied') {
+      setErro('Não foi possível entrar com o Google. Use a conta @ do acampamento e peça ao administrador para criar seu acesso, se ainda não tiver.');
+    }
+    getProviders().then((p) => setGoogle(!!p?.google)).catch(() => undefined);
   }, []);
 
   async function entrar(e: React.FormEvent<HTMLFormElement>) {
@@ -56,6 +63,14 @@ export default function LoginPage() {
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
+        {google && (
+          <>
+            <p className="muted" style={{ margin: '14px 0 8px', fontSize: 13 }}>ou</p>
+            <button className="btn sec" type="button" onClick={() => signIn('google', { callbackUrl: '/' })}>
+              Entrar com Google Workspace
+            </button>
+          </>
+        )}
         <p className="muted" style={{ marginTop: 14, fontSize: 13 }}>
           <a href="/esqueci-senha">Esqueci minha senha</a>
           <br />

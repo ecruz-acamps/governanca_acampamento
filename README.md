@@ -230,3 +230,8 @@ Este sistema apoia a gestão, mas **não substitui a assessoria jurídica e cont
 ## Instalação on-premises
 
 Para rodar em servidor próprio (Docker, PostgreSQL local, HTTPS interno e backup diário), veja [`onprem/LEIA-ME.md`](onprem/LEIA-ME.md) (atalho: `./instalador.sh`, com opção de Cloudflare Tunnel). O pacote é gerado com `onprem/empacotar.sh`. O deploy na Vercel/Supabase continua igual.
+
+## Login com Google Workspace
+
+Opcional. Defina `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_WORKSPACE_DOMAIN` (ex.: `acampamento.org.br`); com os três, a tela de login ganha o botão “Entrar com Google Workspace”.
+Só entra e-mail verificado **do domínio** que **já tenha usuário ativo** em Usuários (o Google nunca cria conta). No Google Cloud (APIs e serviços → Credenciais → ID do cliente OAuth, aplicativo da Web), use como URI de redirecionamento `<URL do sistema>/api/auth/callback/google`.

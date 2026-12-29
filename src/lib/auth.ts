@@ -1,5 +1,6 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import GoogleProvider from 'next-auth/providers/google';
 import { run } from '@/lib/db';
 import { gastarTempo, verificarSenha } from '@/lib/password';
 import { segredoSessao } from '@/lib/segredo';
@@ -48,11 +49,28 @@ async function registrar(
   }
 }
 
+/** Login com Google Workspace: só liga com o ID/segredo do app E o domínio do acampamento (sem domínio, não habilita). */
+const googleDominio = (process.env.GOOGLE_WORKSPACE_DOMAIN ?? '').trim().toLowerCase().replace(/^@/, '');
+const googleAtivo = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && googleDominio);
+
+async function usuarioPorEmail(email: string) {
+  const [u] = await run(null, (tx) => tx<{ id: string; nome: string }[]>`
+    select id, nome from gov.usuario where lower(email) = ${email.toLowerCase()} and ativo`);
+  return u ?? null;
+}
+
 export const authOptions: NextAuthOptions = {
   secret: segredoSessao(),
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
-  pages: { signIn: '/login' },
+  pages: { signIn: '/login', error: '/login' },
   providers: [
+    ...(googleAtivo
+      ? [GoogleProvider({
+          clientId: process.env.GOOGLE_CLIENT_ID!,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+          authorization: { params: { hd: googleDominio, prompt: 'select_account' } },
+        })]
+      : []),
     CredentialsProvider({
       id: 'sso',
       name: 'Acesso pelo sistema interno',
@@ -149,7 +167,33 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    /** Google: só e-mail verificado do domínio do acampamento E que já tenha conta ativa no sistema (nunca cria conta). */
+    async signIn({ account, profile, user }) {
+      if (account?.provider !== 'google') return true;
+      const p = (profile ?? {}) as { email?: string; email_verified?: boolean; hd?: string };
+      const email = String(p.email ?? user?.email ?? '').toLowerCase();
+      let motivo = '';
+      if (!p.email_verified) motivo = 'google_email_nao_verificado';
+      else if (!email.endsWith('@' + googleDominio) || String(p.hd ?? '').toLowerCase() !== googleDominio) motivo = 'google_dominio_nao_permitido';
+      else if (!(await usuarioPorEmail(email))) motivo = 'google_sem_conta';
+      if (motivo) {
+        await registrar(null, email || 'google', false, motivo, '', '');
+        return false;
+      }
+      return true;
+    },
+    async jwt({ token, user, account, profile }) {
+      if (account?.provider === 'google') {
+        const email = String((profile as { email?: string } | undefined)?.email ?? user?.email ?? '').toLowerCase();
+        const u = await usuarioPorEmail(email);
+        if (u) {
+          await run(null, (tx) => tx`update gov.usuario set ultimo_acesso = now() where id = ${u.id}`);
+          await registrar(u.id, email, true, 'google_ok', '', '');
+          token.uid = u.id;
+          token.sso = true; // identidade confirmada pelo Google: não exige trocar a senha
+        }
+        return token;
+      }
       if (user) {
         token.uid = user.id;
         token.sso = (user as unknown as { sso?: boolean }).sso === true;
