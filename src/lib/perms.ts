@@ -7,6 +7,7 @@ export type Papel =
   | 'conselho_fiscal'
   | 'coord_patrimonio'
   | 'coord_eclesiastico'
+  | 'coord_associacao'
   | 'associado';
 
 export const PAPEIS: Papel[] = [
@@ -18,6 +19,7 @@ export const PAPEIS: Papel[] = [
   'conselho_fiscal',
   'coord_patrimonio',
   'coord_eclesiastico',
+  'coord_associacao',
   'associado',
 ];
 
@@ -30,6 +32,7 @@ export const PAPEL_LABEL: Record<Papel, string> = {
   conselho_fiscal: 'Conselho Fiscal',
   coord_patrimonio: 'Coord. de patrimônio',
   coord_eclesiastico: 'Coord. eclesiástico',
+  coord_associacao: 'Coord. da Associação',
   associado: 'Associado',
 };
 
@@ -42,6 +45,7 @@ const EQUIPE: Papel[] = [
   'conselho_fiscal',
   'coord_patrimonio',
   'coord_eclesiastico',
+  'coord_associacao',
 ];
 
 const PERMS = {
@@ -72,6 +76,9 @@ const PERMS = {
   // Fichas: presidente, secretário, tesoureiro, coord. do patrimônio da secretaria (ver CONDICIONAL) e o superadmin (que passa por qualquer permissão)
   'fichas:ler': ['presidente', 'secretario', 'tesoureiro'],
   'fichas:escrever': ['presidente', 'secretario', 'tesoureiro'],
+  // Cadezão (avaliação individual do servo): confidencial, só o Presidente (Diretor Espiritual), o Coordenador da
+  // Associação e o superadmin (que passa por qualquer permissão). O admin comum não lê.
+  'cadezao:ler': ['presidente', 'coord_associacao'],
   'usuarios:gerir': ['admin'],
   'auditoria:ler': ['admin'],
 } as const satisfies Record<string, readonly Papel[]>;

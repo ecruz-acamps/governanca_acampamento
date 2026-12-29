@@ -121,6 +121,7 @@ Edite `/opt/governanca/.env` e depois rode `governanca reiniciar`:
 
 - **E-mail (SMTP):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`.
 - **Integração de pré-fichas:** `PREFICHAS_API_URL` e `PREFICHAS_API_TOKEN` (aba API do superadmin).
+- **Cadezão (respostas vindas do Quadrante):** `CADEZAO_API_TOKEN`. Instalações novas já geram um; numa instalação antiga, acrescente `CADEZAO_API_TOKEN=` com o valor de `openssl rand -hex 32` no `.env` e reinicie. No Quadrante, em *Configurações › Cadezão*, informe o endereço desta Governança e o mesmo token.
 - **Trocar o endereço do sistema:** altere `HOST_ACESSO` e `URL_PUBLICA`, e ajuste `/opt/governanca/Caddyfile` se mudar de modo.
 
 O arquivo `.env` guarda as senhas e chaves do sistema: não o compartilhe. **Faça uma cópia dele junto com os backups**, porque sem as chaves antigas as sessões e links de SSO existentes deixam de valer (os dados continuam intactos).

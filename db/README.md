@@ -26,6 +26,7 @@ numérica e **antes** de publicar o código que depende delas. Nunca coloque a s
 | 019 | Peso das pré-fichas de fora da Arquidiocese (menor que o das de dentro) na divisão das fichas |
 | 020 | Tabela de configurações do sistema (menu Configurações); o peso passa a ser uma configuração global |
 | 021 | Fichas mínimas por núcleo (Anitápolis recebe no mínimo 10, e mais se a proporção der mais) |
+| 022 | Cadezão: papel `coord_associacao` e as avaliações individuais dos servos recebidas do Quadrante (sem auditoria de propósito) |
 
 Ao recriar do zero use 001, depois 002 e 004, e troque `fn_auditar` para remover `senha_hash` do JSON auditado.
 

@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(u.papel, 'convenios:ler')) itens.push({ href: '/convenios', label: 'Convênios e doações' });
   if (can(u.papel, 'financeiro:ler')) itens.push({ href: '/prestacoes', label: 'Prestação de contas' });
   if (can(u.papel, 'patrimonio:ler')) itens.push({ href: '/patrimonio', label: 'Patrimônio' });
+  if (can(u.papel, 'cadezao:ler', u.superadmin)) itens.push({ href: '/cadezao', label: 'Cadezão' });
   if (can(u.papel, 'calendario:ler')) itens.push({ href: '/calendario', label: 'Calendário de obrigações' });
   if (can(u.papel, 'fichas:ler', u.superadmin, u.areaPatrimonio)) itens.push({ href: '/configuracoes', label: 'Configurações' });
   if (u.superadmin) itens.push({ href: '/integracao-api', label: 'API' });

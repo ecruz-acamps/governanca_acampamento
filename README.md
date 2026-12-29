@@ -65,6 +65,7 @@ Em resumo: **a dor era depender de lembrar das regras do estatuto na hora certa.
 - **Mandatos:** Diretoria e Conselho Fiscal, com ciclo de 3 anos.
 - **Financeiro, convênios e doações, prestação de contas:** lançamentos autorizados e comprovados, aceite com três aprovações, parecer do Conselho Fiscal e aprovação em assembleia.
 - **Patrimônio:** inventário e baixa de bens. Cada coordenador de patrimônio tem uma das 12 áreas (manutenção, cozinha, capela, música, teatro, animação, farmácia, loja, comunicação, obras, secretaria, tropa de elite) e só vê, cadastra e dá baixa nos bens da sua área; a trava também existe no banco (migração 017). Presidente, admin, superadmin e a equipe veem todas, com filtro por área.
+- **Cadezão (avaliação individual do servo):** depois de cada missão os servos respondem o Cadezão no Quadrante, que entrega cada resposta aqui pela API `/api/cadezao` (com token) e apaga a cópia dele. A tela **Cadezão** lista as avaliações por missão, com filtro de setor e busca por nome, e mostra as respostas de cada servo. É **confidencial**: só o Presidente (que é também o Diretor Espiritual), o **Coordenador da Associação** (papel novo) e o superadmin veem; o administrador comum não. As respostas ficam fora da auditoria de propósito, para o texto não ser copiado para o log. Contrato em `docs/api-cadezao.md`.
 - **Calendário de obrigações, usuários e auditoria.**
 - **API (só superadmin):** busca as pré-fichas de cada núcleo no banco de outro sistema, por uma API protegida por token, para não precisar perguntar a cada núcleo. Mostra uma prévia (hoje x API) antes de gravar e guarda o histórico. Contrato em `docs/api-pre-fichas.md`.
 - **Superadmin:** conta única que apaga usuários e tem o botão *Reiniciar o sistema*, que apaga todos os dados e mantém só a própria conta (pede a frase `APAGAR TUDO` e a senha). Só ele altera a própria conta.
@@ -166,7 +167,10 @@ public/          ícones, service worker e página offline
 | Conselho Fiscal | Consulta financeira e parecer das prestações |
 | Coord. de patrimônio | Patrimônio, só da própria área; e as fichas, só se for o da área **secretaria** |
 | Coord. eclesiástico | Associados e disciplinar |
+| Coord. da Associação | Consulta da equipe (painel, associados, reuniões etc.) e o **Cadezão** |
 | Associado | Só o próprio portal |
+
+**Cadezão:** leem o Presidente, o Coordenador da Associação e o superadmin. Os demais papéis (inclusive o administrador comum) não veem a tela.
 
 **Fichas por núcleo:** acessam e editam presidente, secretário, tesoureiro, coordenador do patrimônio da secretaria e superadmin. Os demais papéis não veem a tela.
 
@@ -201,6 +205,9 @@ Sem isso, a tela avisa que o envio não está configurado e a senha continua sen
 
 ### Banco de dados
 As migrações (001 a 015) estão em `db/` (veja `db/README.md`) e devem ser aplicadas em ordem numérica, **antes** de publicar o código que depende delas. Nunca coloque a senha do banco em conversa ou em arquivo do repositório: ela só vai nas variáveis de ambiente da Vercel.
+
+### API do Cadezão
+Cadastre `CADEZAO_API_TOKEN` (32 caracteres ou mais, ex.: `openssl rand -hex 32`) na Vercel e cole o mesmo valor no Quadrante, em *Configurações › Cadezão*, junto com o endereço da Governança. Sem o token, a API fica fechada. Veja `docs/api-cadezao.md`.
 
 ### API de pré-fichas
 Cadastre `PREFICHAS_API_URL` e `PREFICHAS_API_TOKEN` na Vercel (veja `docs/api-pre-fichas.md`). A aba *API* é visível só ao superadmin.
