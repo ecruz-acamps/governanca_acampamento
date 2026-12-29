@@ -66,7 +66,7 @@ export default async function FichasPage({ searchParams }: { searchParams: SP & 
       )}
 
       {sel && calc && (
-        <form action={salvarDistribuicao} className="card tabela">
+        <form key={sel.id} action={salvarDistribuicao} className="card tabela">
           <h2>{sel.titulo} · {sel.ano}{sel.missao ? ` · missão: ${sel.missao}` : ''}</h2>
           <input type="hidden" name="id" value={sel.id} />
           <div className="grid g4" style={{ marginBottom: 14 }}>
@@ -135,7 +135,7 @@ export default async function FichasPage({ searchParams }: { searchParams: SP & 
         <div className="card tabela">
           <h2>Fichas de inscrição em PDF</h2>
           <p className="muted">Gera as fichas numeradas a partir do modelo. Cada núcleo recebe uma faixa contínua de números; a reserva fica no fim. Cada ficha é um arquivo PDF separado (ficha-001.pdf, ficha-002.pdf…), entregue num ZIP por núcleo; núcleos grandes saem em mais de um ZIP.</p>
-          <form action={salvarDadosFichas}>
+          <form key={sel.id} action={salvarDadosFichas}>
             <input type="hidden" name="id" value={sel.id} />
             <fieldset disabled={!podeEscrever}>
               <div className="form-grid">
@@ -182,7 +182,7 @@ export default async function FichasPage({ searchParams }: { searchParams: SP & 
       )}
 
       {podeEscrever && (
-        <form action={criarDistribuicao} className="card">
+        <form key={dists.length} action={criarDistribuicao} className="card">
           <h2>Nova distribuição</h2>
           <div className="form-grid">
             <Campo label="Título"><input type="text" name="titulo" placeholder="Acampamento 2027" required /></Campo>
