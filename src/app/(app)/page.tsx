@@ -19,7 +19,20 @@ type Alerta = { origem: string; descricao: string; prazo: string; situacao: stri
 
 export default async function Painel({ searchParams }: { searchParams: SP }) {
   const u = await requireUser();
-  if (!can(u.papel, 'painel:ler')) redirect('/portal');
+  if (!can(u.papel, 'painel:ler')) {
+    // Sem cadastro de associado ligado, /portal devolveria para cá (laço de redirecionamentos): mostra o aviso.
+    if (u.associadoId) redirect('/portal');
+    return (
+      <>
+        <PageHead titulo="Acesso pendente" />
+        <Flash ok={searchParams.ok} erro={searchParams.erro} />
+        <div className="card">
+          <p>Sua conta ({u.email}) entrou, mas ainda não está ligada a um cadastro de associado, então não há nada para mostrar.</p>
+          <p className="muted">Peça à secretaria para conferir se o seu e-mail está no cadastro de associados (status “associado”) e para ligar a sua conta.</p>
+        </div>
+      </>
+    );
+  }
   const ano = anoAtual();
 
   const dados = await run(u.id, async (tx) => {
