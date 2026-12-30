@@ -40,7 +40,7 @@ export default async function AssociadosPage({
 
   return (
     <>
-      <PageHead titulo="Associados" sub="Cadastro, requisitos de admissão (Art. 6) e frequência (Art. 7, j)">
+      <PageHead titulo="Associados" sub="Cadastro, requisitos de admissão (Art. 6), categorias (fundador/efetivo) e frequência (Art. 7 j)">
         {can(u.papel, 'associados:escrever') && (
           <Link className="btn" href="/associados/novo">Novo cadastro</Link>
         )}

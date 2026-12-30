@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Campo, Chip, Flash, PageHead, type SP } from '@/components/ui';
 import { run } from '@/lib/db';
 import {
-  ACAMPAMENTO_LABEL, CARGO_LABEL, fmtData, hoje, STATUS_LABEL, STATUS_TOM,
+  ACAMPAMENTO_LABEL, CARGO_LABEL, CATEGORIA_LABEL, CONDICAO_ECLESIAL_LABEL, fmtData, hoje, STATUS_LABEL, STATUS_TOM,
 } from '@/lib/format';
 import { isUuid } from '@/lib/form';
 import { can } from '@/lib/perms';
@@ -13,7 +13,8 @@ import { acompanhar, admitir, desligar, salvarAssociado } from '../actions';
 type Assoc = {
   id: string; nome: string; email: string | null; telefone: string | null; data_nascimento: string | null;
   status: string; acampamento_tipo: string | null; acampamento_ano: number | null;
-  primeira_eucaristia: boolean; participou_missao_senior: boolean; motivo_pedido: string | null;
+  iniciacao_crista: boolean; categoria: string; condicao_eclesial: string | null; forania_santo_amaro: boolean | null;
+  aprovado_coordenacao_em: string | null; diretor_espiritual_ouvido_em: string | null; participou_missao_senior: boolean; motivo_pedido: string | null;
   data_pedido: string | null; data_admissao: string | null; data_promessa: string | null;
   data_saida: string | null; motivo_saida: string | null; observacoes: string | null;
   proposto_por_nome: string | null; proposto_por: string | null; aprovado: boolean;
@@ -37,7 +38,8 @@ export default async function AssociadoPage({
     const r = await run(u.id, async (tx) => {
       const [x] = await tx<Assoc[]>`
         select a.id, a.nome, a.email, a.telefone, a.data_nascimento, a.status::text, a.acampamento_tipo::text,
-               a.acampamento_ano, a.primeira_eucaristia, a.participou_missao_senior, a.motivo_pedido,
+               a.acampamento_ano, a.iniciacao_crista, a.categoria, a.condicao_eclesial, a.forania_santo_amaro,
+               a.aprovado_coordenacao_em, a.diretor_espiritual_ouvido_em, a.participou_missao_senior, a.motivo_pedido,
                a.data_pedido, a.data_admissao, a.data_promessa, a.data_saida, a.motivo_saida, a.observacoes,
                p.nome as proposto_por_nome, a.proposto_por, (a.admissao_deliberacao_id is not null) as aprovado
           from gov.associado a left join gov.associado p on p.id = a.proposto_por
@@ -80,20 +82,38 @@ export default async function AssociadoPage({
             <Campo label="E-mail"><input type="email" name="email" defaultValue={a?.email ?? ''} /></Campo>
             <Campo label="Telefone"><input type="text" name="telefone" defaultValue={a?.telefone ?? ''} /></Campo>
             <Campo label="Data de nascimento"><input type="date" name="data_nascimento" defaultValue={a?.data_nascimento ?? ''} /></Campo>
-            <Campo label="Acampamento querigmático" dica="Art. 6 §1 a">
+            <Campo label="Acampamento vinculado em que participou" dica="Art. 6 §1 II: ter participado de um acampamento vinculado à associação">
               <select name="acampamento_tipo" defaultValue={a?.acampamento_tipo ?? ''}>
                 <option value="">—</option>
                 {Object.entries(ACAMPAMENTO_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </Campo>
             <Campo label="Ano do acampamento"><input type="number" name="acampamento_ano" min={1970} max={2100} defaultValue={a?.acampamento_ano ?? ''} /></Campo>
-            <Campo label="Data do pedido" dica="Art. 6 §1 b"><input type="date" name="data_pedido" defaultValue={a?.data_pedido ?? ''} /></Campo>
-            <Campo label="Data da promessa" dica="Art. 6 §3"><input type="date" name="data_promessa" defaultValue={a?.data_promessa ?? ''} /></Campo>
+            <Campo label="Data do pedido" dica="Início do período de acompanhamento (Art. 6)"><input type="date" name="data_pedido" defaultValue={a?.data_pedido ?? ''} /></Campo>
+            <Campo label="Data da promessa" dica="Promessas feitas em comunidade; carta de promessa opcional (Art. 6)"><input type="date" name="data_promessa" defaultValue={a?.data_promessa ?? ''} /></Campo>
+            <Campo label="Categoria" dica="Art. 6 §7: fundadores (Art. 35) e efetivos têm voz e voto">
+              <select name="categoria" defaultValue={a?.categoria ?? 'efetivo'}>
+                {Object.entries(CATEGORIA_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </Campo>
+            <Campo label="Condição eclesial" dica="Coordenador Geral: leigo ou diácono permanente (Art. 17 §1)">
+              <select name="condicao_eclesial" defaultValue={a?.condicao_eclesial ?? ''}>
+                <option value="">—</option>
+                {Object.entries(CONDICAO_ECLESIAL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </Campo>
+            <Campo label="Pertence à Forania de Santo Amaro?" dica="Exigido para Coordenador Geral, Vice e Tesoureiro (Art. 30 §4)">
+              <select name="forania_santo_amaro" defaultValue={a?.forania_santo_amaro == null ? '' : a.forania_santo_amaro ? 'sim' : 'nao'}>
+                <option value="">Não informado</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não</option>
+              </select>
+            </Campo>
             <div className="larga acoes">
-              <label className="check"><input type="checkbox" name="primeira_eucaristia" defaultChecked={a?.primeira_eucaristia} /> Fez a 1ª Eucaristia</label>
-              <label className="check"><input type="checkbox" name="participou_missao_senior" defaultChecked={a?.participou_missao_senior} /> Participou da missão do Sênior (exigido para a Diretoria, Art. 16 §1)</label>
+              <label className="check"><input type="checkbox" name="iniciacao_crista" defaultChecked={a?.iniciacao_crista} /> Tem os Sacramentos da Iniciação Cristã (Batismo, Eucaristia e Crisma — Art. 6 §2)</label>
+              <label className="check"><input type="checkbox" name="participou_missao_senior" defaultChecked={a?.participou_missao_senior} /> Participou da missão do Sênior (exigido para os cargos da Diretoria, Art. 16 §1)</label>
             </div>
-            <Campo label="Proposto por (associado)" dica="Só preencha se outro associado indicou esta pessoa (Art. 7, n): exige aprovação em assembleia" className="larga">
+            <Campo label="Proposto por (associado)" dica="Só preencha se outro associado indicou esta pessoa (Art. 7 n). A Coordenação Geral aprova e pode recusar sem justificar" className="larga">
               <select name="proposto_por" defaultValue={a?.proposto_por ?? ''}>
                 <option value="">— pedido da própria pessoa —</option>
                 {outros.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
@@ -110,10 +130,11 @@ export default async function AssociadoPage({
         <div className="card">
           <h2>Situação do associado</h2>
           <p className="muted">
-            {a.status === 'interessado' && 'Para ser admitido é preciso: acampamento querigmático, 1ª Eucaristia e data de admissão (Art. 6).'}
+            {a.status === 'interessado' && 'Para ser admitido é preciso: período de acompanhamento, participação em acampamento vinculado, maioridade, Iniciação Cristã, aprovação da Coordenação Geral ouvido o Diretor Espiritual, e data de admissão (Art. 6).'}
             {a.status === 'em_acompanhamento' && 'Em acompanhamento. Quando cumprir os requisitos, registre a admissão.'}
             {a.status === 'associado' && `Associado desde ${fmtData(a.data_admissao)}.`}
-            {a.proposto_por_nome && ` Proposto por ${a.proposto_por_nome}${a.aprovado ? ' — aprovado em assembleia.' : ' — aguardando aprovação em assembleia.'}`}
+            {a.proposto_por_nome && ` Proposto por ${a.proposto_por_nome} (Art. 7 n).`}
+            {a.aprovado_coordenacao_em && ` Aprovado pela Coordenação Geral em ${fmtData(a.aprovado_coordenacao_em)}, Diretor Espiritual ouvido em ${fmtData(a.diretor_espiritual_ouvido_em)}.`}
           </p>
           <div className="acoes">
             {a.status === 'interessado' && (
@@ -122,12 +143,14 @@ export default async function AssociadoPage({
             )}
             {emAndamento && (
               <form action={admitir} className="acoes"><input type="hidden" name="id" value={a.id} />
-                <input type="date" name="data_admissao" defaultValue={hoje()} style={{ width: 160 }} />
+                <label className="muted">Admissão <input type="date" name="data_admissao" defaultValue={hoje()} style={{ width: 150 }} /></label>
+                <label className="muted">Aprovada pela Coordenação Geral em <input type="date" name="aprovado_coordenacao_em" defaultValue={a.aprovado_coordenacao_em ?? ''} style={{ width: 150 }} required /></label>
+                <label className="muted">Diretor Espiritual ouvido em <input type="date" name="diretor_espiritual_ouvido_em" defaultValue={a.diretor_espiritual_ouvido_em ?? ''} style={{ width: 150 }} required /></label>
                 <button className="btn" type="submit">Admitir como associado</button></form>
             )}
           </div>
           <details style={{ marginTop: 14 }}>
-            <summary className="muted" style={{ cursor: 'pointer' }}>Registrar desligamento (Art. 7, q)</summary>
+            <summary className="muted" style={{ cursor: 'pointer' }}>Registrar desligamento (Art. 7 q e Art. 8)</summary>
             <form action={desligar} className="form-grid" style={{ marginTop: 10 }}>
               <input type="hidden" name="id" value={a.id} />
               <Campo label="Data da saída"><input type="date" name="data_saida" defaultValue={hoje()} /></Campo>

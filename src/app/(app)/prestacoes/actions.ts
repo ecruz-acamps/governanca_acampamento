@@ -89,7 +89,7 @@ export async function aprovarEmAssembleia(formData: FormData) {
         const [d] = await tx<{ ok: boolean }[]>`
           select exists (select 1 from gov.deliberacao where assembleia_id = ${ass} and materia = 'contas_anuais' and resultado = 'aprovada') as ok
         `;
-        if (!d.ok) throw regra('A assembleia escolhida não tem deliberação aprovada de "Contas anuais" (Art. 11, I).');
+        if (!d.ok) throw regra('A assembleia escolhida não tem deliberação aprovada de "Contas anuais" (Art. 10, II).');
       }
       await tx`
         update gov.prestacao_contas set status = 'aprovado_em_assembleia', apresentado_assembleia_id = ${ass} where id = ${id}

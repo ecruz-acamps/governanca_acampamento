@@ -159,7 +159,7 @@ export default async function AssembleiaPage({ params, searchParams }: { params:
             <Campo label="Votos contra"><input type="number" name="votos_contra" min={0} defaultValue={0} /></Campo>
             <Campo label="Abstenções"><input type="number" name="abstencoes" min={0} defaultValue={0} /></Campo>
             <div className="larga acoes">
-              <label className="check"><input type="checkbox" name="voto_qualidade" /> Houve empate e o presidente usou o voto de qualidade (Art. 15)</label>
+              <label className="check"><input type="checkbox" name="voto_qualidade" /> Houve empate e o presidente usou o voto de qualidade (Art. 13)</label>
               <select name="resultado_empate" defaultValue="aprovada" style={{ maxWidth: 200 }}>
                 <option value="aprovada">Presidente votou a favor</option>
                 <option value="rejeitada">Presidente votou contra</option>
@@ -167,7 +167,7 @@ export default async function AssembleiaPage({ params, searchParams }: { params:
             </div>
           </div>
           <p className="muted" style={{ marginTop: 10 }}>
-            O resultado é calculado pelo sistema: estatuto e destituição exigem 50% + 1 dos presentes; exclusão, maioria absoluta dos aptos; demais matérias, mais votos a favor que contra.
+            O resultado é calculado pelo sistema: alteração do estatuto e dissolução exigem 70% dos associados fundadores e efetivos presentes (Art. 12 §§1 e 2; a dissolução é por voto secreto); demais matérias, mais votos a favor que contra, com voto de qualidade do Presidente no empate (Art. 13).
           </p>
           <div style={{ marginTop: 10 }}><button className="btn" type="submit">Registrar</button></div>
         </form>
@@ -176,7 +176,7 @@ export default async function AssembleiaPage({ params, searchParams }: { params:
       {podeEscrever && admissoesAprovadas.length > 0 && pendentes.length > 0 && (
         <form action={vincularAdmissao} className="card">
           <h2>Ligar aprovação de admissão ao associado</h2>
-          <p className="muted">Admissão proposta por outro associado precisa de aprovação em assembleia (Art. 7, n).</p>
+          <p className="muted">Registro antigo: no estatuto de 2026 a admissão é aprovada pela Coordenação Geral (Art. 6 §3), sem assembleia.</p>
           <input type="hidden" name="assembleia_id" value={a.id} />
           <div className="form-grid">
             <Campo label="Deliberação aprovada">

@@ -45,8 +45,7 @@ export async function baixarBem(formData: FormData) {
   const parecer = dataOuNulo(formData.get('parecer_cf_em'));
   const baixa = dataOuNulo(formData.get('baixa_em'));
   if (!isUuid(id)) voltar('/patrimonio', '', 'Bem inválido.');
-  if (!isUuid(delib)) voltar('/patrimonio', '', 'Escolha a deliberação da assembleia que autorizou a baixa.');
-  if (!parecer) voltar('/patrimonio', '', 'Informe a data do parecer do Conselho Fiscal (Art. 22, d).');
+  if (!isUuid(delib)) voltar('/patrimonio', '', 'Escolha a deliberação da Assembleia Geral Extraordinária que autorizou a baixa (Art. 12 I).');
   if (!baixa) voltar('/patrimonio', '', 'Informe a data da baixa.');
   const erro = await tentar(async () => {
     await run(u.id, async (tx) => {

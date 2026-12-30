@@ -91,7 +91,7 @@ export default async function Painel({ searchParams }: { searchParams: SP }) {
 
       <div className="grid g2">
         <div className="card">
-          <h2>Diretoria atual</h2>
+          <h2>Coordenação Geral atual</h2>
           {dados.composicao.length === 0 ? (
             <p className="vazio">Nenhum mandato ativo cadastrado.</p>
           ) : (
@@ -111,7 +111,7 @@ export default async function Painel({ searchParams }: { searchParams: SP }) {
         <div className="card">
           <h2>Frequência abaixo de 75% ({ano})</h2>
           {dados.baixa.length === 0 ? (
-            <p className="vazio">Ninguém abaixo do mínimo (Art. 7, j).</p>
+            <p className="vazio">Ninguém abaixo do mínimo (Art. 7 j).</p>
           ) : (
             <table>
               <tbody>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Campo, Chip, Flash, PageHead, type SP } from '@/components/ui';
 import { run } from '@/lib/db';
-import { fmtData, MEDIDA_LABEL, MOTIVO_LABEL, STATUS_PROC } from '@/lib/format';
+import { fmtData, MEDIDA_LABEL, MEDIDAS_ATUAIS, MOTIVO_LABEL, MOTIVOS_ATUAIS, STATUS_PROC } from '@/lib/format';
 import { can } from '@/lib/perms';
 import { requirePerm } from '@/lib/session';
 import { abrirProcesso } from './actions';
@@ -25,7 +25,7 @@ export default async function DisciplinarPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHead titulo="Processos disciplinares" sub="Art. 8: consenso, ampla defesa, recurso em 5 dias, assembleia em 30 dias, sem efeito suspensivo" />
+      <PageHead titulo="Processos disciplinares" sub="Art. 8: diálogo prévio, ampla defesa e contraditório; análise da Coordenação Geral, ouvidos o Presidente e o Diretor Espiritual. Prazos de recurso: padrão do sistema (o Regimento Interno regula)" />
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       {podeEscrever && (
@@ -40,12 +40,12 @@ export default async function DisciplinarPage({ searchParams }: { searchParams: 
             </Campo>
             <Campo label="Medida proposta">
               <select name="medida" defaultValue="advertencia">
-                {Object.entries(MEDIDA_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {MEDIDAS_ATUAIS.map((k) => <option key={k} value={k}>{MEDIDA_LABEL[k]}</option>)}
               </select>
             </Campo>
             <Campo label="Motivo" className="larga">
-              <select name="motivo" defaultValue="descumprimento_estatuto">
-                {Object.entries(MOTIVO_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              <select name="motivo" defaultValue="desrespeito_grave_normas">
+                {MOTIVOS_ATUAIS.map((k) => <option key={k} value={k}>{MOTIVO_LABEL[k]}</option>)}
               </select>
             </Campo>
             <Campo label="Fatos" className="larga"><textarea name="descricao" required /></Campo>

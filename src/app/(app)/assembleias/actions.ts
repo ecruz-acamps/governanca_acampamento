@@ -4,7 +4,10 @@ import { redirect } from 'next/navigation';
 import { tentar, voltar } from '@/lib/acao';
 import { run } from '@/lib/db';
 import { dataOuNulo, inteiroOuNulo, isUuid, nz } from '@/lib/form';
+import { lerAntecedencia } from '@/lib/config';
 import { CANAIS, CONVOCADA_POR_LABEL, MATERIA_LABEL } from '@/lib/format';
+
+const CONVOCADORES = ['presidente', 'coordenacao_geral', 'conselho_fiscal', 'um_quinto_associados'];
 import { requirePerm } from '@/lib/session';
 
 export async function criarAssembleia(formData: FormData) {
@@ -16,7 +19,7 @@ export async function criarAssembleia(formData: FormData) {
   const real = dataOuNulo(formData.get('data_realizacao'));
   const numero = inteiroOuNulo(formData.get('convocacao_numero')) ?? 1;
   if (tipo !== 'AGO' && tipo !== 'AGE') voltar('/assembleias', '', 'Escolha o tipo (AGO ou AGE).');
-  if (!por || !(por in CONVOCADA_POR_LABEL)) voltar('/assembleias', '', 'Informe quem convocou.');
+  if (!por || !CONVOCADORES.includes(por)) voltar('/assembleias', '', 'Informe quem convocou.');
   if (!titulo) voltar('/assembleias', '', 'Informe o título.');
   if (!conv || !real) voltar('/assembleias', '', 'Informe as datas de convocação e de realização.');
   if (numero < 1 || numero > 3) voltar('/assembleias', '', 'A convocação é a 1ª, 2ª ou 3ª.');
@@ -25,6 +28,11 @@ export async function criarAssembleia(formData: FormData) {
   let novoId: string | null = null;
   const erro = await tentar(async () => {
     await run(u.id, async (tx) => {
+      const dias = await lerAntecedencia(tx);
+      const [ok] = await tx<{ ok: boolean }[]>`select (${real}::date - ${conv}::date) >= ${dias} as ok`;
+      if (!ok.ok) {
+        throw Object.assign(new Error(`O edital precisa de ${dias} dias de antecedência (padrão do Regimento Interno; ajuste em Configurações).`), { code: 'P0001' });
+      }
       const [r] = await tx<{ id: string }[]>`
         insert into gov.assembleia
           (tipo, titulo, convocada_por, data_convocacao, data_realizacao, canais_divulgacao, convocacao_numero, associados_aptos)
@@ -69,7 +77,7 @@ export async function salvarPresencaAssembleia(formData: FormData) {
   voltar(`/assembleias/${id}`, 'Presenças da assembleia salvas.', erro);
 }
 
-/** Confere o quórum de instalação (Art. 11 e 13) e instala ou declara sem quórum. */
+/** Confere o quórum de instalação (padrão do sistema; o estatuto de 2026 remete ao Regimento Interno) e instala ou declara sem quórum. */
 export async function instalarAssembleia(formData: FormData) {
   const u = await requirePerm('assembleias:escrever');
   const id = nz(formData.get('id'));
@@ -137,7 +145,7 @@ export async function adicionarDeliberacao(formData: FormData) {
       }
       let resultado: 'aprovada' | 'rejeitada';
       if (favor === contra && qualidade && (desempate === 'aprovada' || desempate === 'rejeitada')) {
-        resultado = desempate; // voto de qualidade do presidente (Art. 15)
+        resultado = desempate; // voto de qualidade do presidente (Art. 13)
       } else {
         const [m] = await tx<{ ok: boolean }[]>`
           select gov.maioria_ok(${materia}::gov.materia, ${favor}, ${contra}, ${presentes}, ${a.aptos ?? 0}) as ok
@@ -157,7 +165,7 @@ export async function adicionarDeliberacao(formData: FormData) {
   voltar(caminho, aviso, erro);
 }
 
-/** Liga uma deliberação aprovada de admissão ao associado proposto (Art. 7, n). */
+/** Liga uma deliberação aprovada de admissão ao associado proposto (Art. 7 n; a Coordenação Geral aprova a admissão, Art. 6 §3). */
 export async function vincularAdmissao(formData: FormData) {
   const u = await requirePerm('assembleias:escrever');
   const idAss = nz(formData.get('assembleia_id'));

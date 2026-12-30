@@ -80,7 +80,7 @@ export default async function PrestacaoPage({ params, searchParams }: { params: 
             </tbody>
           </table>
         )}
-        {semComp > 0 && <p className="muted" style={{ marginTop: 10 }}>Regularize os comprovantes em Financeiro antes de emitir (Art. 20, a).</p>}
+        {semComp > 0 && <p className="muted" style={{ marginTop: 10 }}>Regularize os comprovantes em Financeiro antes de emitir (Art. 19).</p>}
       </div>
 
       {podeFin && p.status === 'rascunho' && (
@@ -103,7 +103,7 @@ export default async function PrestacaoPage({ params, searchParams }: { params: 
 
       {podeParecer && ['emitido', 'com_parecer_cf'].includes(p.status) && (
         <form action={registrarParecer} className="card">
-          <h3>2. Parecer do Conselho Fiscal (Art. 22)</h3>
+          <h3>2. Parecer do Conselho Fiscal (Art. 20 §2)</h3>
           <input type="hidden" name="id" value={p.id} />
           <div className="form-grid">
             <Campo label="Resultado">
@@ -126,7 +126,7 @@ export default async function PrestacaoPage({ params, searchParams }: { params: 
 
       {podeFin && p.status === 'com_parecer_cf' && (
         <form action={aprovarEmAssembleia} className="card">
-          <h3>3. Aprovação em assembleia (Art. 11, I)</h3>
+          <h3>3. Aprovação na Assembleia Geral Ordinária (Art. 10 II)</h3>
           <input type="hidden" name="id" value={p.id} />
           <div className="acoes">
             <select name="assembleia_id" required defaultValue="" style={{ maxWidth: 420 }}>

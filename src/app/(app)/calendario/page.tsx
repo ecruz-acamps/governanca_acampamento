@@ -25,7 +25,7 @@ export default async function CalendarioPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <PageHead titulo="Calendário de obrigações" sub={`Prazos que o estatuto impõe à Diretoria — exercício ${ano}`}>
+      <PageHead titulo="Calendário de obrigações" sub={`Obrigações da Coordenação Geral e prazos do estatuto — exercício ${ano}`}>
         <form method="get" className="acoes">
           <input type="number" name="ano" defaultValue={ano} min={2000} max={2100} style={{ width: 100 }} />
           <button className="btn sec" type="submit">Ver ano</button>

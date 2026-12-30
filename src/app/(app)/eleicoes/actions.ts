@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { tentar, voltar } from '@/lib/acao';
 import { run } from '@/lib/db';
 import { dataOuNulo, inteiroOuNulo, isUuid, nz } from '@/lib/form';
-import { CARGO_LABEL } from '@/lib/format';
+import { CARGO_LABEL, ELEITOS, FISCAL } from '@/lib/format';
 import { requireUser, requirePerm } from '@/lib/session';
 
 const regra = (t: string) => Object.assign(new Error(t), { code: 'P0001' });
@@ -49,6 +49,7 @@ export async function adicionarCandidatura(formData: FormData) {
   const assoc = nz(formData.get('associado_id'));
   const cargo = nz(formData.get('cargo'));
   if (!isUuid(assoc) || !cargo || !(cargo in CARGO_LABEL)) voltar(`/eleicoes/${id}`, '', 'Escolha o associado e o cargo.');
+  if (![...ELEITOS, ...FISCAL].includes(cargo as never)) voltar(`/eleicoes/${id}`, '', 'Este cargo não é preenchido por eleição (o Presidente assume por provisão canônica, Art. 14).');
   const indicado = dataOuNulo(formData.get('indicado_em'));
   const apresentado = dataOuNulo(formData.get('apresentado_secretaria_em'));
   const erro = await tentar(async () => {
@@ -152,7 +153,7 @@ export async function empossarEleitos(formData: FormData) {
       `;
       if (pend > 0) throw regra('Ainda há candidatos pendentes.');
       if (eleitos === 0) throw regra('Não há eleitos para empossar.');
-      // Mandato de 3 anos (Art. 16 §2 e Art. 21 §2).
+      // Mandato de 3 anos (Arts. 16 §2, 20 e 30).
       const [c] = await tx<{ id: string }[]>`
         insert into gov.ciclo_mandato (inicio, fim) values (${inicio}::date, (${inicio}::date + interval '3 years')::date) returning id
       `;

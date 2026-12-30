@@ -36,7 +36,7 @@ export async function abrirProcesso(formData: FormData) {
     });
   });
   if (erro) voltar('/disciplinar', '', erro);
-  redirect(`/disciplinar/${novo}?ok=` + encodeURIComponent('Processo aberto. Próximos passos: consenso e defesa.'));
+  redirect(`/disciplinar/${novo}?ok=` + encodeURIComponent('Processo aberto. Próximos passos: análise da Coordenação Geral e defesa.'));
 }
 
 export async function registrarConsenso(formData: FormData) {
@@ -47,7 +47,7 @@ export async function registrarConsenso(formData: FormData) {
       update gov.processo_disciplinar set consenso_registrado = true where id = ${id} and status = 'aberto'
     `);
   });
-  voltar(`/disciplinar/${id}`, 'Consenso registrado (coordenação geral, conselho e orientador espiritual).', erro);
+  voltar(`/disciplinar/${id}`, 'Análise registrada (Coordenação Geral, ouvidos o Presidente e o Diretor Espiritual).', erro);
 }
 
 export async function registrarDefesa(formData: FormData) {
@@ -78,7 +78,7 @@ export async function vincularAssembleiaProcesso(formData: FormData) {
   voltar(`/disciplinar/${id}`, 'Assembleia ligada ao processo.', erro);
 }
 
-/** Aplica a medida. O recurso NÃO suspende os efeitos (Art. 8 §2). */
+/** Aplica a medida (decisão da Coordenação Geral, Art. 8). Neste sistema o recurso não suspende os efeitos. */
 export async function aplicarMedida(formData: FormData) {
   const u = await requirePerm('disciplinar:escrever');
   const id = idDe(formData);
@@ -86,17 +86,12 @@ export async function aplicarMedida(formData: FormData) {
   const ciencia = dataOuNulo(formData.get('ciencia_em')) ?? aplicada;
   const erro = await tentar(async () => {
     await run(u.id, async (tx) => {
-      const [p] = await tx<{ associado_id: string; medida: string; defesa: string | null; excl_ok: boolean }[]>`
-        select p.associado_id, p.medida::text, p.defesa_apresentada_em as defesa,
-               exists (select 1 from gov.deliberacao d
-                        where d.assembleia_id = p.assembleia_id and d.materia = 'exclusao_associado' and d.resultado = 'aprovada') as excl_ok
+      const [p] = await tx<{ associado_id: string; medida: string; defesa: string | null }[]>`
+        select p.associado_id, p.medida::text, p.defesa_apresentada_em as defesa
           from gov.processo_disciplinar p where p.id = ${id} and p.status = 'aberto'
       `;
       if (!p) throw regra('Este processo não está aberto para aplicação.');
       if (!p.defesa) throw regra('Registre antes a defesa do associado (ou que ele não se manifestou no prazo).');
-      if (p.medida === 'exclusao' && !p.excl_ok) {
-        throw regra('Exclusão exige deliberação aprovada de "Exclusão de associado" na assembleia ligada ao processo (Art. 8).');
-      }
       await tx`
         update gov.processo_disciplinar
            set status = 'aplicada', aplicada_em = ${aplicada}, ciencia_pessoal_em = ${ciencia}
@@ -104,12 +99,12 @@ export async function aplicarMedida(formData: FormData) {
       `;
       if (p.medida === 'suspensao') {
         await tx`update gov.associado set status = 'suspenso' where id = ${p.associado_id} and status = 'associado'`;
-      } else if (p.medida === 'exclusao') {
-        await tx`update gov.associado set status = 'excluido', data_saida = ${aplicada}, motivo_saida = 'Exclusão (processo disciplinar)' where id = ${p.associado_id}`;
+      } else if (p.medida === 'desligamento' || p.medida === 'exclusao') {
+        await tx`update gov.associado set status = 'desligado', data_saida = ${aplicada}, motivo_saida = 'Desligamento (processo disciplinar, Art. 8)' where id = ${p.associado_id}`;
       }
     });
   });
-  voltar(`/disciplinar/${id}`, 'Medida aplicada. O prazo de recurso (5 dias da ciência pessoal) já está correndo.', erro);
+  voltar(`/disciplinar/${id}`, 'Medida aplicada. Prazo de recurso: 5 dias da ciência pessoal (padrão do sistema; o Regimento Interno pode dispor de outro). A Assembleia Geral Extraordinária aprecia os recursos (Art. 12 II).', erro);
 }
 
 export async function registrarRecurso(formData: FormData) {
@@ -126,7 +121,7 @@ export async function registrarRecurso(formData: FormData) {
        where id = ${id} and status = 'aplicada'
     `);
   });
-  voltar(`/disciplinar/${id}`, 'Recurso registrado. A assembleia deve decidir em até 30 dias.', erro);
+  voltar(`/disciplinar/${id}`, 'Recurso registrado. A Assembleia Geral Extraordinária deve apreciá-lo (prazo padrão do sistema: 30 dias).', erro);
 }
 
 export async function decidirRecurso(formData: FormData) {
@@ -147,7 +142,7 @@ export async function decidirRecurso(formData: FormData) {
       if (resultado === 'revogada') {
         await tx`
           update gov.associado set status = 'associado', data_saida = null, motivo_saida = null
-           where id = ${p.associado_id} and status in ('suspenso','excluido')
+           where id = ${p.associado_id} and status in ('suspenso','excluido','desligado')
         `;
       }
     });
@@ -165,7 +160,7 @@ export async function encerrarSemRecurso(formData: FormData) {
          where id = ${id} and status = 'aplicada' and prazo_recurso < current_date and recurso_em is null
         returning id
       `;
-      if (r.length === 0) throw regra('Só dá para encerrar depois de vencido o prazo de 5 dias sem recurso.');
+      if (r.length === 0) throw regra('Só dá para encerrar depois de vencido o prazo de recurso (5 dias, padrão do sistema) sem recurso.');
     });
   });
   voltar(`/disciplinar/${id}`, 'Processo encerrado (sem recurso no prazo).', erro);

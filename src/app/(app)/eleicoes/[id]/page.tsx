@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Campo, Chip, Flash, PageHead, type SP } from '@/components/ui';
 import { run } from '@/lib/db';
-import { CARGO_LABEL, ELEICAO_STATUS, fmtData, hoje } from '@/lib/format';
+import { CARGO_LABEL, ELEICAO_STATUS, ELEITOS, FISCAL, fmtData, hoje } from '@/lib/format';
 import { isUuid } from '@/lib/form';
 import { can } from '@/lib/perms';
 import { requirePerm } from '@/lib/session';
@@ -10,7 +10,7 @@ import {
   abrirCandidaturas, abrirVotacao, adicionarCandidatura, apurar, empossarEleitos, removerCandidatura, votar,
 } from '../actions';
 
-type El = { id: string; ano: number; data_eleicao: string; status: string; indicar_ate: string; apresentar_ate: string; limite: string };
+type El = { id: string; ano: number; data_eleicao: string; status: string; indicar_ate: string; apresentar_ate: string };
 type Cand = {
   id: string; nome: string; cargo: string; rodada: number; resultado: string; concordo: number; discordo: number; indicado_em: string | null;
 };
@@ -23,7 +23,7 @@ export default async function EleicaoPage({ params, searchParams }: { params: { 
   const r = await run(u.id, async (tx) => {
     const [e] = await tx<El[]>`
       select e.id, e.ano, e.data_eleicao, e.status, v.indicar_candidatos_ate as indicar_ate,
-             v.apresentar_na_secretaria_ate as apresentar_ate, v.limite_estatutario as limite
+             v.apresentar_na_secretaria_ate as apresentar_ate
         from gov.eleicao e join gov.v_prazos_eleicao v on v.eleicao_id = e.id where e.id = ${params.id}
     `;
     if (!e) return null;
@@ -55,16 +55,16 @@ export default async function EleicaoPage({ params, searchParams }: { params: { 
 
   return (
     <>
-      <PageHead titulo={`Eleição ${e.ano}`} sub={`Data: ${fmtData(e.data_eleicao)} · limite estatutário ${fmtData(e.limite)}`}>
+      <PageHead titulo={`Eleição ${e.ano}`} sub={`Data: ${fmtData(e.data_eleicao)} · na Assembleia Geral Ordinária (Art. 10 III)`}>
         <Chip tom={st.tom}>{st.rotulo}</Chip>
         <Link className="btn sec" href="/eleicoes">Voltar</Link>
       </PageHead>
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       <div className="card">
-        <h3>Prazos (Art. 29)</h3>
-        <p>Indicação de candidatos até <b>{fmtData(e.indicar_ate)}</b> · apresentação na secretaria até <b>{fmtData(e.apresentar_ate)}</b>.</p>
-        <p className="muted">Se um candidato for rejeitado (mais “discordo” que “concordo”), indica-se novo nome em até 15 dias e há nova rodada (Art. 30, parágrafo único).</p>
+        <h3>Prazos sugeridos</h3>
+        <p>Indicação de candidatos até <b>{fmtData(e.indicar_ate)}</b> · apresentação na secretaria até <b>{fmtData(e.apresentar_ate)}</b>. <span className="muted">(sugestão do sistema; o estatuto de 2026 fala em discernimento, indicação e eleição — Art. 30 — e o Regimento Interno detalha o rito)</span></p>
+        <p className="muted">Se um candidato for rejeitado (mais “discordo” que “concordo”), indicam-se novos nomes em até 15 dias e há nova rodada (Art. 30, parágrafo único).</p>
       </div>
 
       {pode && ['planejada', 'apurada'].includes(e.status) && (
@@ -87,10 +87,10 @@ export default async function EleicaoPage({ params, searchParams }: { params: { 
                 {assoc.map((a) => <option key={a.id} value={a.id}>{a.nome}{a.senior ? ' (missão do sênior)' : ''}</option>)}
               </select>
             </Campo>
-            <Campo label="Cargo" dica="Diretoria exige missão do sênior (Art. 16 §1)">
+            <Campo label="Cargo" dica="Diretoria exige missão do sênior (Art. 16 §1); Coordenador Geral, Vice e Tesoureiro, Forania de Santo Amaro (Art. 30 §4)">
               <select name="cargo" required defaultValue="">
                 <option value="" disabled>Escolha…</option>
-                {Object.entries(CARGO_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {[...ELEITOS, ...FISCAL].map((k) => <option key={k} value={k}>{CARGO_LABEL[k]}</option>)}
               </select>
             </Campo>
             <Campo label="Indicado em"><input type="date" name="indicado_em" defaultValue={hoje()} /></Campo>
@@ -172,7 +172,7 @@ export default async function EleicaoPage({ params, searchParams }: { params: { 
             <form action={apurar} className="card">
               <input type="hidden" name="id" value={e.id} />
               <h3>Encerrar e apurar</h3>
-              <p className="muted">Vence quem tiver mais “concordo” que “discordo” (Art. 30). Não dá para desfazer.</p>
+              <p className="muted">Vence quem tiver mais “concordo” que “discordo” (Art. 30, parágrafo único). Não dá para desfazer.</p>
               <button className="btn perigo" type="submit">Encerrar votação e apurar</button>
             </form>
           )}
@@ -184,7 +184,7 @@ export default async function EleicaoPage({ params, searchParams }: { params: { 
           <input type="hidden" name="id" value={e.id} />
           <h3>Posse dos eleitos</h3>
           <div className="form-grid">
-            <Campo label="Início do mandato" dica="Mandato de 3 anos (Art. 16 §2 e Art. 21 §2)"><input type="date" name="inicio" defaultValue={hoje()} required /></Campo>
+            <Campo label="Início do mandato" dica="Mandato de 3 anos (Arts. 16 §2, 20 e 30)"><input type="date" name="inicio" defaultValue={hoje()} required /></Campo>
           </div>
           <p className="muted" style={{ marginTop: 8 }}>Cria o novo ciclo e os mandatos dos eleitos. Encerre os mandatos antigos em Mandatos.</p>
           <button className="btn" type="submit">Empossar eleitos</button>

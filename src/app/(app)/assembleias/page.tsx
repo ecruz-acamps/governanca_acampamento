@@ -21,7 +21,7 @@ export default async function AssembleiasPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHead titulo="Assembleias" sub="Convocação com 30 dias de antecedência (Art. 13), quórum e deliberações" />
+      <PageHead titulo="Assembleias" sub="Convocação por edital (Art. 11), quórum e deliberações; antecedência e quórum seguem o Regimento Interno (ajuste em Configurações)" />
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       {podeEscrever && (
@@ -36,10 +36,10 @@ export default async function AssembleiasPage({ searchParams }: { searchParams: 
             </Campo>
             <Campo label="Convocada por">
               <select name="convocada_por" defaultValue="presidente">
-                {Object.entries(CONVOCADA_POR_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {(['presidente', 'coordenacao_geral', 'conselho_fiscal', 'um_quinto_associados'] as const).map((k) => <option key={k} value={k}>{CONVOCADA_POR_LABEL[k]}</option>)}
               </select>
             </Campo>
-            <Campo label="Convocação nº" dica="1ª, 2ª ou 3ª (muda o quórum)">
+            <Campo label="Convocação nº" dica="1ª, 2ª ou 3ª (muda o quórum padrão do sistema)">
               <select name="convocacao_numero" defaultValue="1">
                 <option value="1">1ª convocação</option>
                 <option value="2">2ª convocação</option>
@@ -48,7 +48,7 @@ export default async function AssembleiasPage({ searchParams }: { searchParams: 
             </Campo>
             <Campo label="Título" className="larga"><input type="text" name="titulo" required /></Campo>
             <Campo label="Data da convocação"><input type="date" name="data_convocacao" required /></Campo>
-            <Campo label="Data de realização" dica="Mínimo de 30 dias depois da convocação"><input type="date" name="data_realizacao" required /></Campo>
+            <Campo label="Data de realização" dica="Respeite a antecedência mínima definida em Configurações"><input type="date" name="data_realizacao" required /></Campo>
             <div className="larga acoes">
               <span className="muted">Divulgada em:</span>
               {CANAIS.map((c) => (

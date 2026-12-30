@@ -40,7 +40,7 @@ export default async function PatrimonioPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <PageHead titulo="Patrimônio" sub={(escopo && !semArea ? `Área: ${AREAS_PATRIMONIO[escopo] ?? escopo}. Você vê e cadastra só os bens da sua área. ` : '') + "Inventário dos bens permanentes. Bens são inalienáveis; a baixa exige assembleia e parecer do Conselho Fiscal (Art. 5, parágrafo único; Art. 12, I; Art. 22, d)"} />
+      <PageHead titulo="Patrimônio" sub={(escopo && !semArea ? `Área: ${AREAS_PATRIMONIO[escopo] ?? escopo}. Você vê e cadastra só os bens da sua área. ` : '') + "Inventário dos bens permanentes. Bens permanentes são inalienáveis, salvo autorização da Assembleia Geral (Art. 5, parágrafo único; Art. 12 I). Os Coordenadores de Patrimônio são indicados pela Coordenação Geral, com aprovação do Presidente (Art. 22)"} />
       {semArea && <p className="vazio">Seu usuário ainda não tem uma área de patrimônio definida. Peça ao administrador para escolher a sua área em Usuários.</p>}
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
@@ -137,7 +137,7 @@ export default async function PatrimonioPage({ searchParams }: { searchParams: S
                             <option value="" disabled>Deliberação aprovada…</option>
                             {delibs.map((d) => <option key={d.id} value={d.id}>{fmtData(d.data)} — {d.descricao}</option>)}
                           </select>
-                          <label className="campo">Parecer do Conselho Fiscal<input type="date" name="parecer_cf_em" required /></label>
+                          <label className="campo">Parecer do Conselho Fiscal (opcional)<input type="date" name="parecer_cf_em" /></label>
                           <label className="campo">Data da baixa<input type="date" name="baixa_em" defaultValue={hoje()} required /></label>
                           <button className="btn perigo mini" type="submit">Registrar baixa</button>
                         </form>

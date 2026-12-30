@@ -12,7 +12,7 @@ export default async function MandatosPage({ searchParams }: { searchParams: SP 
   const u = await requirePerm('mandatos:ler');
   const podeEscrever = can(u.papel, 'mandatos:escrever');
 
-  const { ciclos, ativos, candidatos } = await run(u.id, async (tx) => {
+  const { ciclos, ativos, candidatos, excecoes } = await run(u.id, async (tx) => {
     const ciclos = await tx<Ciclo[]>`select id, inicio, fim from gov.ciclo_mandato order by inicio desc`;
     const ativos = await tx<Mandato[]>`
       select m.id, m.cargo::text, a.nome, m.inicio, m.fim, (m.fim - current_date)::int as dias
@@ -23,9 +23,14 @@ export default async function MandatosPage({ searchParams }: { searchParams: SP 
       select id, nome, participou_missao_senior as senior from gov.associado
        where status = 'associado' order by nome
     `;
-    return { ciclos, ativos, candidatos };
+    const excecoes = await tx<{ id: string; descricao: string }[]>`
+      select id, left(descricao, 80) as descricao from gov.deliberacao where resultado = 'aprovada' order by criado_em desc limit 50
+    `;
+    return { ciclos, ativos, candidatos, excecoes };
   });
 
+  const atuais: string[] = [...DIRETORIA, ...FISCAL];
+  const antigos = ativos.filter((m) => !atuais.includes(m.cargo));
   const por = (cargo: string) => ativos.filter((m) => m.cargo === cargo);
   const hojeStr = hoje();
   const cicloAtual = ciclos.find((c) => c.inicio <= hojeStr && c.fim >= hojeStr);
@@ -65,15 +70,24 @@ export default async function MandatosPage({ searchParams }: { searchParams: SP 
 
       <div className="grid g2">
         <div className="card">
-          <h2>Diretoria (Art. 16)</h2>
+          <h2>Diretoria Executiva / Coordenação Geral (Art. 16)</h2>
+          <p className="muted">O Presidente é o Pároco de Anitápolis, por provisão canônica, sem eleição (Art. 14). Os demais são eleitos na AGO (Art. 30).</p>
           <table><tbody>{DIRETORIA.map(linha)}</tbody></table>
         </div>
         <div className="card">
-          <h2>Conselho Fiscal (Art. 21)</h2>
-          <p className="muted">Até 3 titulares e 3 suplentes.</p>
+          <h2>Conselho Fiscal (Art. 20)</h2>
+          <p className="muted">3 membros efetivos e 3 suplentes, eleitos entre fundadores e efetivos.</p>
           <table><tbody>{FISCAL.map(linha)}</tbody></table>
         </div>
       </div>
+
+      {antigos.length > 0 && (
+        <div className="card">
+          <h2>Cargos do estatuto anterior</h2>
+          <p className="muted">Mandatos ainda ativos em cargos que o estatuto de 2026 não prevê. Encerre-os e registre os novos cargos (Art. 16).</p>
+          <table><tbody>{[...new Set(antigos.map((m) => m.cargo))].map(linha)}</tbody></table>
+        </div>
+      )}
 
       {podeEscrever && (
         <div className="grid g2">
@@ -93,13 +107,20 @@ export default async function MandatosPage({ searchParams }: { searchParams: SP 
                       {[...DIRETORIA, ...FISCAL].map((c) => <option key={c} value={c}>{CARGO_LABEL[c]}</option>)}
                     </select>
                   </Campo>
-                  <Campo label="Associado" dica="Diretoria exige missão do Sênior (Art. 16 §1)" className="larga">
+                  <Campo label="Associado" dica="Diretoria exige missão do Sênior (Art. 16 §1), exceto o Presidente" className="larga">
                     <select name="associado_id" required defaultValue="">
                       <option value="" disabled>Escolha…</option>
                       {candidatos.map((c) => <option key={c.id} value={c.id}>{c.nome}{c.senior ? '' : ' (sem missão do Sênior)'}</option>)}
                     </select>
                   </Campo>
                   <Campo label="Início (opcional)" dica="Se vazio, começa com o ciclo"><input type="date" name="inicio" /></Campo>
+                  <Campo label="Provisão canônica em" dica="Só para o Presidente (Art. 14); a posse consta em ata"><input type="date" name="provisao_canonica_em" /></Campo>
+                  <Campo label="Exceção da Forania (Art. 30 §5)" dica="Só se o associado não for da Forania de Santo Amaro: deliberação aprovada da Assembleia" className="larga">
+                    <select name="excecao_forania_deliberacao_id" defaultValue="">
+                      <option value="">— não se aplica —</option>
+                      {excecoes.map((d) => <option key={d.id} value={d.id}>{d.descricao}</option>)}
+                    </select>
+                  </Campo>
                 </div>
                 <div style={{ marginTop: 14 }}><button className="btn" type="submit">Registrar</button></div>
               </>

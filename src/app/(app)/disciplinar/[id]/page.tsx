@@ -61,13 +61,13 @@ export default async function ProcessoPage({ params, searchParams }: { params: {
 
       <div className="grid g2">
         <div className="card">
-          <h3>1. Consenso (Art. 8 §1)</h3>
+          <h3>1. Análise da Coordenação Geral (Art. 8)</h3>
           {p.consenso_registrado ? <Chip tom="ok">Registrado</Chip> : (
             <>
-              <p className="muted">Coordenação geral, em consenso com o conselho e o orientador espiritual.</p>
+              <p className="muted">Diálogo prévio com o associado e análise da Coordenação Geral, ouvidos o Presidente e o Diretor Espiritual.</p>
               {podeEscrever && p.status === 'aberto' && (
                 <form action={registrarConsenso}><input type="hidden" name="id" value={p.id} />
-                  <button className="btn sec" type="submit">Registrar consenso</button></form>
+                  <button className="btn sec" type="submit">Registrar análise</button></form>
               )}
             </>
           )}
@@ -92,7 +92,7 @@ export default async function ProcessoPage({ params, searchParams }: { params: {
         <form action={vincularAssembleiaProcesso} className="card">
           <h3>Assembleia ligada ao processo</h3>
           <p className="muted">
-            Necessária para exclusão (deliberação aprovada de “Exclusão de associado”) e para decidir o recurso.
+            Necessária apenas para apreciar o recurso (Assembleia Geral Extraordinária, Art. 12 II).
             {p.assembleia_titulo && ` Atual: ${p.assembleia_titulo}.`}
           </p>
           <input type="hidden" name="id" value={p.id} />
@@ -109,11 +109,11 @@ export default async function ProcessoPage({ params, searchParams }: { params: {
       {podeEscrever && p.status === 'aberto' && (
         <form action={aplicarMedida} className="card">
           <h3>3. Aplicar a medida</h3>
-          <p className="muted">O recurso não suspende os efeitos da medida (Art. 8 §2). Suspensão e exclusão mudam o status do associado agora.</p>
+          <p className="muted">Neste sistema o recurso não suspende os efeitos da medida. Suspensão e desligamento mudam o status do associado agora. Garanta a ampla defesa e o contraditório (Art. 8).</p>
           <input type="hidden" name="id" value={p.id} />
           <div className="form-grid">
             <Campo label="Data da aplicação"><input type="date" name="aplicada_em" defaultValue={hoje()} /></Campo>
-            <Campo label="Ciência pessoal do associado" dica="Começa a contar os 5 dias de recurso"><input type="date" name="ciencia_em" defaultValue={hoje()} /></Campo>
+            <Campo label="Ciência pessoal do associado" dica="Começa a contar o prazo de recurso (padrão do sistema: 5 dias)"><input type="date" name="ciencia_em" defaultValue={hoje()} /></Campo>
           </div>
           <div style={{ marginTop: 14 }}><button className="btn perigo" type="submit">Aplicar {MEDIDA_LABEL[p.medida].toLowerCase()}</button></div>
         </form>
@@ -135,7 +135,7 @@ export default async function ProcessoPage({ params, searchParams }: { params: {
               {p.vencido_recurso && (
                 <form action={encerrarSemRecurso}>
                   <input type="hidden" name="id" value={p.id} />
-                  <p className="muted">O prazo de 5 dias passou sem recurso.</p>
+                  <p className="muted">O prazo de recurso (padrão do sistema) passou sem recurso.</p>
                   <button className="btn sec" type="submit">Encerrar processo</button>
                 </form>
               )}
@@ -147,7 +147,7 @@ export default async function ProcessoPage({ params, searchParams }: { params: {
       {p.recurso_em && (
         <div className="card">
           <h3>Recurso</h3>
-          <p>Apresentado em {fmtData(p.recurso_em)} · a assembleia deve decidir até {fmtData(p.prazo_assembleia)} (30 dias).</p>
+          <p>Apresentado em {fmtData(p.recurso_em)} · a Assembleia Geral Extraordinária deve apreciar até {fmtData(p.prazo_assembleia)} (prazo padrão do sistema).</p>
           {p.recurso_texto && <p style={{ whiteSpace: 'pre-wrap' }}>{p.recurso_texto}</p>}
           {podeEscrever && p.status === 'em_recurso' && (
             <form action={decidirRecurso} className="acoes">

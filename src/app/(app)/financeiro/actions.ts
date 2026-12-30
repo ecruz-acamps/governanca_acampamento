@@ -24,7 +24,7 @@ export async function criarLancamento(formData: FormData) {
   if (valor === null || valor <= 0) voltar('/financeiro', '', 'Informe um valor maior que zero.');
   if (!(origem in ORIGEM_LABEL)) voltar('/financeiro', '', 'Origem inválida.');
   if ((origem === 'verba_publica' || origem === 'convenio') && !convenio) {
-    voltar('/financeiro', '', 'Recurso de verba pública ou convênio precisa estar ligado ao convênio/doação correspondente (Art. 27 §3).');
+    voltar('/financeiro', '', 'Recurso de verba pública ou convênio precisa estar ligado ao convênio/doação correspondente (Art. 5 e convênio).');
   }
   const exercicio = data.slice(0, 4);
   const erro = await tentar(async () => {

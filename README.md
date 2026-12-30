@@ -4,7 +4,7 @@
 
 Sistema web que faz a associação **cumprir o próprio estatuto** sem depender de memória, planilha ou caderno. O que o estatuto exige (prazos, quórum, votações, prestação de contas, mandatos) vira regra do sistema, e o sistema avisa quando algo está vencendo ou fora do que o estatuto permite.
 
-> Base normativa: Estatuto Social, Segundo Instrumento de Alteração (26/08/2023). O estatuto **não foi alterado**: o sistema se adapta a ele, não o contrário.
+> Base normativa: Estatuto Social, **Terceiro Instrumento de Alteração** (AGE de 24/08/2026, averbado em 24/11/2026). O sistema se adapta ao estatuto, não o contrário. O que o estatuto de 2026 deixou para o **Regimento Interno** (antecedência do edital, quórum de instalação, prazos de recurso disciplinar) ficou como padrão do sistema, ajustável em Configurações.
 
 ---
 
@@ -15,14 +15,14 @@ Uma associação de voluntários é tocada por pessoas com pouco tempo, que muda
 | Dor do dia a dia | O que o estatuto diz | Como era | Como fica |
 |---|---|---|---|
 | "Quem é associado de verdade hoje?" | Art. 6 e 7: requisitos de admissão, saída, suspensão | Lista em planilha ou na cabeça de alguém | Cadastro com o ciclo completo: interessado, em acompanhamento, associado, suspenso, desligado |
-| "Essa assembleia vale?" | Art. 13 II (convocação com 30 dias), quórum por convocação | Descobre-se o erro depois, na ata | O banco **recusa** convocar com menos de 30 dias e calcula quórum e maioria sozinho |
+| "Essa assembleia vale?" | Arts. 10 a 13 (AGO e AGE, 70% para alterar o estatuto ou dissolver, voto de qualidade) | Descobre-se o erro depois, na ata | O sistema confere a antecedência do edital (padrão do Regimento) e calcula quórum e maioria sozinho |
 | "Quem faltou demais?" | Mínimo de 75% de presença | Contagem manual no fim do ano | Presença registrada por reunião, percentual automático e alerta no Painel |
-| "Pode aplicar essa penalidade?" | Art. 8: consenso prévio, recurso em 5 dias, assembleia em 30 dias | Processo informal, sem prazo controlado | Processo com etapas e prazos que o banco impõe |
-| "Quando acaba o mandato da Diretoria?" | Art. 16 e 21: 3 anos, Conselho Fiscal 3+3 | Descobre-se quando já venceu | Mandatos com contagem regressiva e alertas |
-| "A eleição está no prazo?" | Art. 28 a 30: até 30/11, candidatos, voto secreto | Cédula de papel, apuração manual | Eleição com prazos, voto secreto e apuração automática |
-| "Esse gasto foi autorizado? Tem comprovante?" | Art. 20: toda despesa autorizada e comprovada | Comprovantes soltos | Despesa sem autorização **não entra**; sem comprovante aparece em destaque |
+| "Pode aplicar essa penalidade?" | Art. 8: diálogo prévio, ampla defesa, decisão da Coordenação Geral, recurso à AGE | Processo informal, sem prazo controlado | Processo com etapas e prazos padrão |
+| "Quando acaba o mandato da Diretoria?" | Arts. 16, 20 e 30: 3 anos; Presidente por provisão canônica; Coordenador Geral leigo ou diácono da Forania de Santo Amaro; Conselho Fiscal 3+3 | Descobre-se quando já venceu | Mandatos com contagem regressiva, alertas e as exigências de cada cargo validadas no banco |
+| "A eleição está no prazo?" | Arts. 10 III e 30: eleição na AGO, discernimento, indicação e voto concordo/discordo | Cédula de papel, apuração manual | Eleição com voto secreto e apuração automática |
+| "Esse gasto foi autorizado? Tem comprovante?" | Arts. 15 e 19: despesa autorizada e comprovada | Comprovantes soltos | Despesa sem autorização **não entra**; sem comprovante aparece em destaque |
 | "Podemos aceitar essa doação ou convênio?" | Art. 5: três aprovações | Decisão verbal | Aceite só com Conselho, orientação espiritual e coordenação geral |
-| "Esse bem pode ser vendido?" | Art. 5, parágrafo único, Art. 12 I, Art. 22 d | Sem controle do patrimônio | Inventário; baixa só com assembleia e parecer do Conselho Fiscal |
+| "Esse bem pode ser vendido?" | Art. 5, parágrafo único, e Art. 12 I | Sem controle do patrimônio | Inventário; baixa só com autorização da Assembleia |
 | "O que foi alterado, por quem?" | Transparência e prestação de contas | Ninguém sabe | Auditoria de cada alteração, com autor e data |
 
 Em resumo: **a dor era depender de lembrar das regras do estatuto na hora certa.** O sistema lembra por você e, nos pontos mais críticos, impede o erro.

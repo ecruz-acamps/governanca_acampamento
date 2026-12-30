@@ -21,7 +21,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
 
   const ago = a.tipo === 'AGO';
   const d = await Doc.criar(`Edital - ${a.titulo}`, `Edital de convocação · ${a.titulo}`);
-  d.cabecalho('Entidade vinculada à Paróquia · Estatuto: Segundo Instrumento de Alteração (26/08/2023)');
+  d.cabecalho('Entidade vinculada à Paróquia · Estatuto: Terceiro Instrumento de Alteração (AGE de 24/08/2026)');
   d.titulo1(`Edital de Convocação - ${ago ? 'Assembleia Geral Ordinária' : 'Assembleia Geral Extraordinária'}`);
   d.p(`${a.titulo}`, { negrito: true });
   d.p(
@@ -30,25 +30,22 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
     `conforme as informações abaixo.`,
   );
   d.p('Data: ' + fmtData(a.data_realizacao) + '\nHorário: ____ h ____ min\nLocal: ______________________________________________', { depois: 8 });
-  d.sub('Convocações e quórum');
-  if (ago) {
-    d.p('1ª convocação: com a presença de metade mais um dos associados (Art. 11, parágrafo único).\n2ª convocação: meia hora depois, com qualquer número de associados.');
-  } else {
-    d.p('1ª convocação: com a presença da maioria absoluta dos associados.\n2ª convocação: meia hora depois, com 1/3 dos associados.\n3ª convocação: com, no mínimo, 10% dos associados (Art. 13, I).');
-  }
+  d.sub('Convocação e quórum');
+  d.p(`Convocação nos termos do Estatuto (Arts. ${ago ? '10 e 11' : '11 e 12'}) e do Regimento Interno, que fixa o quórum de instalação. Poderá ser presencial, híbrida ou virtual (Art. 10 §3).`);
   d.p(`Esta é a ${a.convocacao_numero}ª convocação. Convocação publicada em ${fmtData(a.data_convocacao)}.`);
   d.sub('Ordem do dia');
   if (mat.length) mat.forEach((m, i) => d.p(`${i + 1}. ${MATERIA_LABEL[m.materia] ?? m.materia}: ${m.descricao}`, { depois: 2 }));
   else if (ago) {
-    d.item('Aprovação das contas, balanços e relatórios (Art. 11, I);');
-    d.item('Eleição e posse da Diretoria e do Conselho Fiscal, a cada 3 anos (Art. 11, II);');
-    d.item('Propostas de dinamização da Associação (Art. 11, III);');
-    d.item('Assuntos de interesse da Associação (Art. 11, IV).');
+    d.item('Apresentação e apreciação do relatório anual das atividades (Art. 10, I);');
+    d.item('Aprovação das contas homologadas pelo Conselho Fiscal (Art. 10, II);');
+    d.item('Eleição da Coordenação Geral e do Conselho Fiscal, quando for o caso (Art. 10, III);');
+    d.item('Assuntos relevantes para a vida da associação (Art. 10, IV);');
+    d.item('Escuta dos associados (Art. 10, V).');
   } else {
     d.p('1. ______________________________________________\n2. ______________________________________________\n3. ______________________________________________');
   }
   d.sub('Divulgação');
-  d.p(`Este edital é divulgado por: ${(a.canais_divulgacao ?? []).join(', ') || 'reuniões mensais, convites aos sócios e divulgação nas missas das comunidades'}, ${ago ? '' : 'com antecedência mínima de 30 dias (Art. 13, II)'}.`.replace(', .', '.'));
+  d.p(`Este edital é divulgado por: ${(a.canais_divulgacao ?? []).join(', ') || 'reuniões mensais, convites aos sócios e divulgação nas missas das comunidades'}, ${ago ? '' : 'com a antecedência prevista no Regimento Interno'}.`.replace(', .', '.'));
   d.p(`Local e data: ____________________, ${fmtData(a.data_convocacao)}.`);
   d.assinaturas([{ nome: presidente, cargo: 'Presidente' }, { nome: secretario, cargo: 'Secretário(a)' }]);
   return respostaPdf(await d.bytes(), `edital-${a.data_realizacao}.pdf`);

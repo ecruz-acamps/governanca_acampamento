@@ -49,7 +49,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
       ls.map((l) => [fmtData(l.data), l.tipo === 'receita' ? 'Receita' : 'Despesa', l.descricao + (l.categoria ? ` (${l.categoria})` : ''), ORIGEM_LABEL[l.origem] ?? l.origem, fmtMoeda(l.valor), l.comprovado ? 'Sim' : 'Não']),
       [0.12, 0.1, 0.36, 0.14, 0.16, 0.12], { direita: [4] });
   } else d.p('Nenhum lançamento no período.');
-  d.sub('Parecer do Conselho Fiscal (Art. 22)');
+  d.sub('Parecer do Conselho Fiscal (Art. 20 §2)');
   if (p.parecer_cf_em) {
     d.p(`Em ${fmtData(p.parecer_cf_em)}: ${p.parecer_cf_resultado ?? ''}.`);
     if (p.parecer_cf_texto) d.p(p.parecer_cf_texto);

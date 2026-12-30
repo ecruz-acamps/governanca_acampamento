@@ -32,7 +32,7 @@ export default async function ReunioesPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHead titulo="Reuniões e presença" sub={`${ano} — o mínimo é 75% de presença nas reuniões (Art. 7, j)`} />
+      <PageHead titulo="Reuniões e presença" sub={`${ano} — o mínimo é 75% de presença nas reuniões (Art. 7 j)`} />
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       {podeEscrever && (

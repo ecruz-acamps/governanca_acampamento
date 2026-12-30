@@ -41,7 +41,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <PageHead titulo="Financeiro" sub={`Exercício ${ano} — toda despesa precisa de autorização (Art. 20, b) e comprovante (Art. 20, a)`}>
+      <PageHead titulo="Financeiro" sub={`Exercício ${ano} — toda despesa precisa de autorização (Arts. 15 e 19) e comprovante (Art. 19)`}>
         <form method="get" className="acoes">
           <input type="number" name="ano" defaultValue={ano} min={2000} max={2100} style={{ width: 100 }} />
           <button className="btn sec" type="submit">Ver ano</button>
@@ -72,7 +72,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
                 {Object.entries(ORIGEM_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </Campo>
-            <Campo label="Convênio/doação" dica="Obrigatório para verba pública e convênio (Art. 27 §3)">
+            <Campo label="Convênio/doação" dica="Obrigatório para verba pública e convênio (Art. 5)">
               <select name="convenio_id" defaultValue="">
                 <option value="">—</option>
                 {convenios.map((c) => <option key={c.id} value={c.id}>{c.origem_nome}</option>)}

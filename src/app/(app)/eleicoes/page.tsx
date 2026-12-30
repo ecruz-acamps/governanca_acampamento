@@ -19,7 +19,7 @@ export default async function EleicoesPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHead titulo="Eleições" sub="Diretoria e Conselho Fiscal. Eleição até 30 de novembro (Art. 28); candidatos indicados até 1 mês antes e apresentados à secretaria até 15 dias antes (Art. 29); voto secreto concordo/discordo (Art. 30)" />
+      <PageHead titulo="Eleições" sub="Coordenação Geral e Conselho Fiscal, eleitos na Assembleia Geral Ordinária a cada 3 anos (Arts. 10 III e 30), por discernimento, indicação e eleição (voto concordo/discordo). O Presidente não é eleito (Art. 14)" />
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       {pode && (
@@ -27,7 +27,7 @@ export default async function EleicoesPage({ searchParams }: { searchParams: SP 
           <h2>Nova eleição</h2>
           <div className="form-grid">
             <Campo label="Ano"><input type="number" name="ano" defaultValue={ano} min={2000} max={2100} /></Campo>
-            <Campo label="Data da eleição" dica="No máximo 30/11 do ano"><input type="date" name="data_eleicao" required /></Campo>
+            <Campo label="Data da eleição" dica="Data da Assembleia Geral Ordinária"><input type="date" name="data_eleicao" required /></Campo>
           </div>
           <div style={{ marginTop: 14 }}><button className="btn" type="submit">Criar</button></div>
         </form>

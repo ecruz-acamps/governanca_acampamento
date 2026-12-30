@@ -27,6 +27,8 @@ numérica e **antes** de publicar o código que depende delas. Nunca coloque a s
 | 020 | Tabela de configurações do sistema (menu Configurações); o peso passa a ser uma configuração global |
 | 021 | Fichas mínimas por núcleo (Anitápolis recebe no mínimo 10, e mais se a proporção der mais) |
 | 022 | Cadezão: papel `coord_associacao` e as avaliações individuais dos servos recebidas do Quadrante (sem auditoria de propósito) |
+| 023 | Estatuto 2026 (parte 1): novos valores de enum (cargos e papéis da Coordenação Geral, medidas e motivos do Art. 8, dissolução) |
+| 024 | Estatuto 2026 (parte 2): categorias (fundador/efetivo), forania, condição eclesial, regras de mandato e candidatura (Arts. 14, 16, 17, 30), maioria de 70% (Art. 12), remoção das travas que passaram ao Regimento (edital de 30 dias, recurso em 5 dias, eleição até 30/11), obrigações recalculadas. **Rode a 023 antes, em execução separada** |
 
 Ao recriar do zero use 001, depois 002 e 004, e troque `fn_auditar` para remover `senha_hash` do JSON auditado.
 

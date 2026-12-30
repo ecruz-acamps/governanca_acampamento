@@ -43,9 +43,9 @@ export default async function ConveniosPage({ searchParams }: { searchParams: SP
             </Campo>
             <Campo label="Origem (quem doa ou concede)"><input type="text" name="origem_nome" required /></Campo>
             <Campo label="Valor previsto (R$)"><input type="text" name="valor_previsto" inputMode="decimal" placeholder="1.500,00" /></Campo>
-            <Campo label="Finalidade vinculada" dica="Verba com finalidade definida só pode ser aplicada nela (Art. 27 §3)"><input type="text" name="finalidade" /></Campo>
+            <Campo label="Finalidade vinculada" dica="Verba com finalidade definida só pode ser aplicada nela (Art. 5)"><input type="text" name="finalidade" /></Campo>
             <Campo label="Descrição" className="larga"><textarea name="descricao" /></Campo>
-            <label className="check larga"><input type="checkbox" name="verba_publica" /> É verba pública (exige relatório trimestral, Art. 20 g)</label>
+            <label className="check larga"><input type="checkbox" name="verba_publica" /> É verba pública (exige relatório trimestral de prestação de contas)</label>
           </div>
           <div style={{ marginTop: 14 }}><button className="btn" type="submit">Registrar</button></div>
         </form>

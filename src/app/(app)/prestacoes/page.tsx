@@ -19,7 +19,7 @@ export default async function PrestacoesPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <PageHead titulo="Prestação de contas" sub="Balancete anual, prestações mensais e relatório trimestral de verbas públicas, com parecer do Conselho Fiscal (Art. 20 e 22)" />
+      <PageHead titulo="Prestação de contas" sub="Balancete anual, prestações mensais e relatório trimestral de verbas públicas, com parecer do Conselho Fiscal (Arts. 10 II e 20 §2)" />
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       {pode && (

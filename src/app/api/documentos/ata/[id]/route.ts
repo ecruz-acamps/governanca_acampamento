@@ -41,7 +41,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
     `Aos ${fmtData(a.data_realizacao)}, em ${a.convocacao_numero}ª convocação, reuniu-se a ${ago ? 'Assembleia Geral Ordinária' : 'Assembleia Geral Extraordinária'} ` +
     `da Associação dos Campistas São Padre Pio, "${a.titulo}", no local previamente divulgado: ____________________. ` +
     `Estavam presentes ${a.presentes ?? pres.length} de ${a.associados_aptos ?? '—'} associados aptos, ` +
-    `${a.quorum_ok ? 'atingido o quórum de instalação previsto no estatuto' : 'sem o quórum de instalação previsto no estatuto'}. ` +
+    `${a.quorum_ok ? 'atingido o quórum de instalação (padrão do sistema, conforme o Regimento Interno)' : 'sem o quórum de instalação (padrão do sistema, conforme o Regimento Interno)'}. ` +
     `${presidente} presidiu os trabalhos e ${secretario} secretariou.`,
   );
   d.sub('Deliberações');
@@ -51,7 +51,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
     d.p(x.descricao, { recuo: 12, depois: 2 });
     d.p(
       `Votos: ${x.votos_favor} a favor, ${x.votos_contra} contra, ${x.abstencoes} abstenções. ` +
-      `Resultado: ${x.resultado ?? 'não registrado'}${x.voto_qualidade ? ' (decidido pelo voto de qualidade do Presidente, Art. 15)' : ''}.`,
+      `Resultado: ${x.resultado ?? 'não registrado'}${x.voto_qualidade ? ' (decidido pelo voto de qualidade do Presidente, Art. 13)' : ''}.`,
       { recuo: 12 },
     );
   });

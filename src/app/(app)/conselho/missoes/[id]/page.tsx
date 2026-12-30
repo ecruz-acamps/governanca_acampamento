@@ -40,7 +40,7 @@ export default async function MissaoPage({ params, searchParams }: { params: { i
       <Flash ok={searchParams.ok} erro={searchParams.erro} />
 
       <div className="card">
-        <h2>Coordenador (Art. 26 d)</h2>
+        <h2>Coordenador</h2>
         <p>
           {m.coord ?? 'Nenhum indicado'}{m.externo && <span className="muted"> (não associado{m.contato ? ` · ${m.contato}` : ''})</span>}{' '}
           {m.coord && (m.aprovado ? <Chip tom="ok">aprovado pelo Conselho Geral em {fmtData(m.aprovado)}</Chip> : <Chip tom="warn">aguarda aprovação do Conselho Geral</Chip>)}
@@ -81,7 +81,7 @@ export default async function MissaoPage({ params, searchParams }: { params: { i
       </div>
 
       <div className="card tabela">
-        <h2>Pregadores e equipe (Art. 25)</h2>
+        <h2>Pregadores e equipe</h2>
         {equipe.length === 0 ? <p className="vazio">Ninguém na equipe ainda.</p> : (
           <table>
             <thead><tr><th>Nome</th><th>Função</th><th>Aprovação da coordenação</th>{podeEscrever && <th />}</tr></thead>

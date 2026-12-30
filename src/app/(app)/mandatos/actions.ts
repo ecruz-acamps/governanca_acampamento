@@ -2,7 +2,7 @@
 
 import { tentar, voltar } from '@/lib/acao';
 import { run } from '@/lib/db';
-import { dataOuNulo, isUuid, nz } from '@/lib/form';
+import { dataOuNulo, isUuid, nz, uuidOuNulo } from '@/lib/form';
 import { CARGO_LABEL, hoje } from '@/lib/format';
 import { requirePerm } from '@/lib/session';
 
@@ -28,10 +28,13 @@ export async function empossar(formData: FormData) {
     voltar('/mandatos', '', 'Escolha o ciclo, o associado e o cargo.');
   }
   const inicio = dataOuNulo(formData.get('inicio'));
+  const provisao = dataOuNulo(formData.get('provisao_canonica_em'));
+  const excecao = uuidOuNulo(formData.get('excecao_forania_deliberacao_id'));
+  if (cargo === 'presidente' && !provisao) voltar('/mandatos', '', 'Informe a data da provisão canônica do Presidente (Art. 14).');
   const erro = await tentar(async () => {
     await run(u.id, (tx) => tx`
-      insert into gov.mandato (ciclo_id, associado_id, cargo, inicio, fim)
-      select c.id, ${assoc}, ${cargo}, greatest(c.inicio, coalesce(${inicio}::date, c.inicio)), c.fim
+      insert into gov.mandato (ciclo_id, associado_id, cargo, inicio, fim, provisao_canonica_em, excecao_forania_deliberacao_id)
+      select c.id, ${assoc}, ${cargo}, greatest(c.inicio, coalesce(${inicio}::date, c.inicio)), c.fim, ${provisao}, ${excecao}
         from gov.ciclo_mandato c where c.id = ${ciclo}
     `);
   });
@@ -50,5 +53,5 @@ export async function encerrarMandato(formData: FormData) {
        where id = ${id} and situacao = 'ativo'
     `);
   });
-  voltar('/mandatos', 'Mandato encerrado. Para vacância, registre o substituto (Art. 16 §3).', erro);
+  voltar('/mandatos', 'Mandato encerrado. Para vacância, eleja um novo membro até o fim do mandato (Art. 16 §3).', erro);
 }

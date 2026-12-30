@@ -10,17 +10,23 @@ const R = '/conselho';
 const SITUACOES = ['planejada', 'em_andamento', 'concluida', 'cancelada'];
 const FUNCOES = ['pregador', 'coordenador_setor', 'equipe'];
 
-/** Art. 26 par. unico: integrantes designados pelo Orientador Espiritual entre os associados. */
+const FUNCOES_CG = ['paroco', 'arcebispo', 'coord_nucleo', 'coord_patrimonio', 'outro'];
+
+/** Art. 21: além da Diretoria e do Conselho Fiscal (automáticos), integram o Pároco, o Arcebispo, os coordenadores de núcleo e de patrimônio e outros do Regimento. */
 export async function designarMembro(formData: FormData) {
   const u = await requirePerm('conselho:escrever');
   const assoc = nz(formData.get('associado_id'));
   const data = dataOuNulo(formData.get('designado_em'));
   const area = nz(formData.get('area_pastoral'));
-  if (!isUuid(assoc)) voltar(R, '', 'Escolha o associado.');
-  if (!data) voltar(R, '', 'Informe a data da designação pelo Orientador Espiritual.');
+  const funcao = nz(formData.get('funcao'));
+  const externo = nz(formData.get('nome_externo'));
+  if (!funcao || !FUNCOES_CG.includes(funcao)) voltar(R, '', 'Escolha a função no Conselho Geral.');
+  if (!isUuid(assoc) && !externo) voltar(R, '', 'Escolha o associado ou digite o nome (ex.: Pároco, Arcebispo).');
+  if (!data) voltar(R, '', 'Informe a data da designação pela Coordenação Geral.');
+  const assocId = isUuid(assoc) ? assoc : null;
   const erro = await tentar(() => run(u.id, async (tx) => {
-    await tx`insert into gov.conselho_geral_membro (associado_id, area_pastoral, designado_em)
-             values (${assoc}, ${area}, ${data})`;
+    await tx`insert into gov.conselho_geral_membro (associado_id, nome_externo, funcao, area_pastoral, designado_em, designado_por)
+             values (${assocId}, ${assocId ? null : externo}, ${funcao}, ${area}, ${data}, 'coordenacao_geral')`;
   }));
   revalidatePath(R);
   voltar(R, 'Membro designado para o Conselho Geral.', erro);
@@ -73,7 +79,7 @@ export async function definirCoordenador(formData: FormData) {
   voltar(caminho, 'Coordenador indicado. Falta a aprovação do Conselho Geral.', erro);
 }
 
-/** Art. 26 d: o Conselho Geral aprova os coordenadores das missoes. */
+/** Regra interna do sistema: o coordenador da missão é aprovado antes de iniciar (o Conselho Geral é consultivo, Art. 21). */
 export async function aprovarCoordenador(formData: FormData) {
   const u = await requirePerm('conselho:escrever');
   const id = nz(formData.get('id'));
@@ -99,7 +105,7 @@ export async function mudarStatusMissao(formData: FormData) {
   voltar(caminho, 'Situação da missão atualizada.', erro);
 }
 
-/** Art. 25 b e c: pregadores e auxiliares (associados ou não). */
+/** Pregadores e auxiliares da missão (associados ou não). */
 export async function adicionarEquipe(formData: FormData) {
   const u = await requirePerm('conselho:escrever');
   const id = nz(formData.get('id'));

@@ -8,6 +8,19 @@ import { requirePerm } from '@/lib/session';
 
 const R = '/configuracoes';
 
+/** Antecedência mínima do edital, conforme o Regimento Interno (o estatuto não fixa prazo). */
+export async function salvarAntecedencia(formData: FormData) {
+  const u = await requirePerm('assembleias:escrever');
+  const n = Number(nz(formData.get('dias')));
+  if (!Number.isInteger(n) || n < 0 || n > 365) voltar(R, '', 'Informe um número inteiro de dias, de 0 a 365.');
+  const erro = await tentar(() => run(u.id, async (tx) => {
+    await tx`
+      insert into gov.configuracao (id, valor) values ('assembleia_antecedencia_dias', ${String(n)})
+      on conflict (id) do update set valor = excluded.valor, atualizado_em = now()`;
+  }));
+  voltar(R, 'Antecedência do edital salva.', erro);
+}
+
 /** Peso das pré-fichas de fora da Arquidiocese na divisão das fichas (0 a 1). */
 export async function salvarPesoFora(formData: FormData) {
   const u = await requirePerm('fichas:escrever');
