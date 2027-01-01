@@ -5,6 +5,8 @@ import { requireUser } from '@/lib/session';
 import { can } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import type { RespostaCadezao } from '@/lib/cadezao';
+import { Flash } from '@/components/ui';
+import { editarRespostasCadezao } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,7 @@ type Linha = {
 
 // Cadezão: avaliação individual do servo, recebida do Quadrante. Confidencial: Presidente (Diretor Espiritual),
 // Coordenador da Associação e superadmin.
-export default async function CadezaoPage({ searchParams }: { searchParams: { missao?: string; setor?: string; q?: string } }) {
+export default async function CadezaoPage({ searchParams }: { searchParams: { missao?: string; setor?: string; q?: string; ok?: string; erro?: string } }) {
   const u = await requireUser();
   if (!can(u.papel, 'cadezao:ler', u.superadmin)) redirect('/?erro=' + encodeURIComponent('Você não tem permissão para esta área.'));
 
@@ -58,6 +60,7 @@ export default async function CadezaoPage({ searchParams }: { searchParams: { mi
         titulo="Cadezão"
         sub="Avaliação individual do servo, respondida no Quadrante depois de cada missão. Confidencial: só o Presidente e o Coordenador da Associação veem esta tela."
       />
+      <Flash ok={searchParams.ok} erro={searchParams.erro} />
       {missoes.length === 0 ? (
         <div className="card">
           <p className="muted">Nenhuma avaliação recebida ainda. Elas chegam do Quadrante assim que cada servo responde.</p>
@@ -114,6 +117,23 @@ export default async function CadezaoPage({ searchParams }: { searchParams: { mi
                     <p style={{ whiteSpace: 'pre-wrap' }}>{r.resposta || <span className="muted">(sem resposta)</span>}</p>
                   </div>
                 ))}
+                {u.superadmin && (
+                  <details style={{ marginTop: 8 }}>
+                    <summary className="muted" style={{ cursor: 'pointer' }}>Editar respostas (superadmin)</summary>
+                    <form action={editarRespostasCadezao} style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <input type="hidden" name="missao" value={l.missao} />
+                      {l.respostas.map((r, i) => (
+                        <label key={i} className="campo">
+                          {r.pergunta}
+                          <textarea name={`r_${i}`} rows={3} defaultValue={r.resposta} maxLength={5000} />
+                        </label>
+                      ))}
+                      <p className="muted">A edição não fica registrada na auditoria.</p>
+                      <div><button className="btn" type="submit">Salvar respostas</button></div>
+                    </form>
+                  </details>
+                )}
               </div>
             </details>
           ))}
